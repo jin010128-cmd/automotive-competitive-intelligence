@@ -1,0 +1,33 @@
+{
+  "mode": "synthetic fixture; no real source fetched",
+  "candidates": [
+    {
+      "candidate_id": "b4336096bb15",
+      "url": "https://press.zf.com/fixture-unknown",
+      "title": "ADAS duplicate fixture",
+      "publication_date": null,
+      "review_status": "待人工审核",
+      "source_index": "https://press.zf.com/press/en/"
+    },
+    {
+      "candidate_id": "14197e041880",
+      "url": "https://news.harman.com/fixture-unknown",
+      "title": "Cockpit hypothetical discovery fixture",
+      "publication_date": null,
+      "review_status": "待人工审核",
+      "source_index": "https://news.harman.com/releases"
+    }
+  ],
+  "log": [
+    {
+      "source": "https://press.zf.com/press/en/",
+      "status": "ok",
+      "count": 2
+    },
+    {
+      "source": "https://news.harman.com/releases",
+      "status": "ok",
+      "count": 2
+    }
+  ]
+}

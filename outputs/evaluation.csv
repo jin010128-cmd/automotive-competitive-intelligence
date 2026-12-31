@@ -1,0 +1,21 @@
+﻿id,text,expected,naive,rule,rule_correct,naive_correct
+T01,方案已经通过道路测试。,道路测试,道路测试,道路测试,True,True
+T02,This solution has already passed road test,道路测试,道路测试,道路测试,True,True
+T03,已获多个项目订单并即将进入量产阶段,订单披露,实际装车/量产,订单披露,True,False
+T04,已实现量产,实际装车/量产,实际装车/量产,实际装车/量产,True,True
+T05,Already deployed in mass-produced vehicles across eight programs,实际装车/量产,实际装车/量产,实际装车/量产,True,True
+T06,已获项目定点,订单披露,订单披露,订单披露,True,True
+T07,CES showcase: expected start of production in 2028,技术发布,实际装车/量产,技术发布,True,False
+T08,预计量产,待核查,实际装车/量产,待核查,True,False
+T09,production-ready,待核查,实际装车/量产,待核查,True,False
+T10,计划量产，尚未量产,待核查,实际装车/量产,待核查,True,False
+T11,POC 验证完成，预计量产,技术发布,实际装车/量产,技术发布,True,False
+T12,双方合作开发新一代计算平台,研发合作,研发合作,研发合作,True,True
+T13,未通过道路测试,待核查,待核查,待核查,True,True
+T14,获项目定点，未量产,订单披露,实际装车/量产,订单披露,True,False
+T15,已量产，尚未量产,待核查,实际装车/量产,待核查,True,False
+T16,未获订单,待核查,待核查,待核查,True,True
+T17,not passed road test,待核查,待核查,待核查,True,True
+T18,某公司的总营收增长10%,待核查,待核查,待核查,True,True
+T19,A high-performance version went into series production,实际装车/量产,实际装车/量产,实际装车/量产,True,True
+T20,production-ready; planned mass production,待核查,实际装车/量产,待核查,True,False

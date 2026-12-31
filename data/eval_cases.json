@@ -1,0 +1,22 @@
+[
+{"id":"T01","text":"方案已经通过道路测试。","expected":"道路测试"},
+{"id":"T02","text":"This solution has already passed road test","expected":"道路测试"},
+{"id":"T03","text":"已获多个项目订单并即将进入量产阶段","expected":"订单披露"},
+{"id":"T04","text":"已实现量产","expected":"实际装车/量产"},
+{"id":"T05","text":"Already deployed in mass-produced vehicles across eight programs","expected":"实际装车/量产"},
+{"id":"T06","text":"已获项目定点","expected":"订单披露"},
+{"id":"T07","text":"CES showcase: expected start of production in 2028","expected":"技术发布"},
+{"id":"T08","text":"预计量产","expected":"待核查"},
+{"id":"T09","text":"production-ready","expected":"待核查"},
+{"id":"T10","text":"计划量产，尚未量产","expected":"待核查"},
+{"id":"T11","text":"POC 验证完成，预计量产","expected":"技术发布"},
+{"id":"T12","text":"双方合作开发新一代计算平台","expected":"研发合作"},
+{"id":"T13","text":"未通过道路测试","expected":"待核查"},
+{"id":"T14","text":"获项目定点，未量产","expected":"订单披露"},
+{"id":"T15","text":"已量产，尚未量产","expected":"待核查"},
+{"id":"T16","text":"未获订单","expected":"待核查"},
+{"id":"T17","text":"not passed road test","expected":"待核查"},
+{"id":"T18","text":"某公司的总营收增长10%","expected":"待核查"},
+{"id":"T19","text":"A high-performance version went into series production","expected":"实际装车/量产"},
+{"id":"T20","text":"production-ready; planned mass production","expected":"待核查"}
+]

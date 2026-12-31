@@ -1,0 +1,23 @@
+test_external (test_extensions.ExtensionTests.test_external) ... ok
+test_fixture_queue (test_extensions.ExtensionTests.test_fixture_queue) ... ok
+test_no_model (test_extensions.ExtensionTests.test_no_model) ... ok
+test_week (test_extensions.ExtensionTests.test_week) ... ok
+test_bad_url (test_intelligence.RegistryTests.test_bad_url) ... ok
+test_desay_transition (test_intelligence.RegistryTests.test_desay_transition) ... ok
+test_duplicate (test_intelligence.RegistryTests.test_duplicate) ... ok
+test_future (test_intelligence.RegistryTests.test_future) ... ok
+test_latest_per_scope (test_intelligence.RegistryTests.test_latest_per_scope) ... ok
+test_no_role_mix (test_intelligence.RegistryTests.test_no_role_mix) ... ok
+test_overclaim (test_intelligence.RegistryTests.test_overclaim) ... ok
+test_regression (test_intelligence.RegistryTests.test_regression) ... ok
+test_unique_registry (test_intelligence.RegistryTests.test_unique_registry) ... ok
+test_url (test_intelligence.RegistryTests.test_url) ... ok
+test_consent (test_llm_draft.DraftTests.test_consent) ... ok
+test_fabricated (test_llm_draft.DraftTests.test_fabricated) ... ok
+test_valid_draft_not_verified (test_llm_draft.DraftTests.test_valid_draft_not_verified) ... ok
+test_wrong_stage (test_llm_draft.DraftTests.test_wrong_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.008s
+
+OK

@@ -13,6 +13,7 @@
 
 从情报到行动：按产品范围拆主张 → 证据阶段草稿 → 人工版本化审批 → 核实任务（不能直接作为商业测算输入）。19条均待审，真实审批0条。保留一个宝马未来芯片供应选择的漏判作为后续验证问题。实际LLM接口、用户访谈、实网自动采集仍需验证；原V2登记库不受影响。
 
+- [学习手册](docs/study_guide.md)
 - [V3 方法、错例、业务行动与面试学习](docs/v3_evidence_review.md)
 - [V3 离线证据审核队列](docs/evidence_review.html) · [逐条评测](outputs/public_claim_replay.csv) · [审核行动CSV](outputs/review_queue_v3.csv)
 - `python src/evidence_triage.py` 复现评测、待审队列、离线页面；`python -m unittest discover -s tests -v`。

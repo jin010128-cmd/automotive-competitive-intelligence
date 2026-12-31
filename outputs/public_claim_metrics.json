@@ -1,0 +1,203 @@
+{
+  "as_of": "2027-01-01",
+  "claims": 19,
+  "unique_sources": 18,
+  "languages": {
+    "en": 12,
+    "zh": 4,
+    "ko": 3
+  },
+  "reference_counts": {
+    "实际装车/量产": 4,
+    "技术发布": 4,
+    "订单披露": 4,
+    "研发合作": 4,
+    "待核查": 3
+  },
+  "design": "retrospective purposeful challenge set, AI-assisted same editor labels and writes rules; not blind, not representative",
+  "llm_status": "not run; no authorized API configuration",
+  "overall": {
+    "keyword": {
+      "n": 19,
+      "correct": 6,
+      "accuracy": 0.3157894736842105,
+      "high_predictions": 10,
+      "wrong_high": 7,
+      "wrong_high_share": 0.7,
+      "false_sop": 7,
+      "non_sop_reference": 15,
+      "false_sop_rate": 0.4666666666666667,
+      "sop_detected": 3,
+      "sop_reference": 4,
+      "pending_predictions": 7
+    },
+    "v2": {
+      "n": 19,
+      "correct": 7,
+      "accuracy": 0.3684210526315789,
+      "high_predictions": 1,
+      "wrong_high": 0,
+      "wrong_high_share": 0.0,
+      "false_sop": 0,
+      "non_sop_reference": 15,
+      "false_sop_rate": 0.0,
+      "sop_detected": 0,
+      "sop_reference": 4,
+      "pending_predictions": 15
+    },
+    "v3": {
+      "n": 19,
+      "correct": 18,
+      "accuracy": 0.9473684210526315,
+      "high_predictions": 7,
+      "wrong_high": 0,
+      "wrong_high_share": 0.0,
+      "false_sop": 0,
+      "non_sop_reference": 15,
+      "false_sop_rate": 0.0,
+      "sop_detected": 4,
+      "sop_reference": 4,
+      "pending_predictions": 4
+    }
+  },
+  "by_language": {
+    "en": {
+      "keyword": {
+        "n": 12,
+        "correct": 4,
+        "accuracy": 0.3333333333333333,
+        "high_predictions": 6,
+        "wrong_high": 4,
+        "wrong_high_share": 0.6666666666666666,
+        "false_sop": 4,
+        "non_sop_reference": 9,
+        "false_sop_rate": 0.4444444444444444,
+        "sop_detected": 2,
+        "sop_reference": 3,
+        "pending_predictions": 5
+      },
+      "v2": {
+        "n": 12,
+        "correct": 4,
+        "accuracy": 0.3333333333333333,
+        "high_predictions": 0,
+        "wrong_high": 0,
+        "wrong_high_share": null,
+        "false_sop": 0,
+        "non_sop_reference": 9,
+        "false_sop_rate": 0.0,
+        "sop_detected": 0,
+        "sop_reference": 3,
+        "pending_predictions": 10
+      },
+      "v3": {
+        "n": 12,
+        "correct": 11,
+        "accuracy": 0.9166666666666666,
+        "high_predictions": 5,
+        "wrong_high": 0,
+        "wrong_high_share": 0.0,
+        "false_sop": 0,
+        "non_sop_reference": 9,
+        "false_sop_rate": 0.0,
+        "sop_detected": 3,
+        "sop_reference": 3,
+        "pending_predictions": 3
+      }
+    },
+    "ko": {
+      "keyword": {
+        "n": 3,
+        "correct": 0,
+        "accuracy": 0.0,
+        "high_predictions": 1,
+        "wrong_high": 1,
+        "wrong_high_share": 1.0,
+        "false_sop": 1,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.3333333333333333,
+        "sop_detected": 0,
+        "sop_reference": 0,
+        "pending_predictions": 2
+      },
+      "v2": {
+        "n": 3,
+        "correct": 1,
+        "accuracy": 0.3333333333333333,
+        "high_predictions": 0,
+        "wrong_high": 0,
+        "wrong_high_share": null,
+        "false_sop": 0,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.0,
+        "sop_detected": 0,
+        "sop_reference": 0,
+        "pending_predictions": 3
+      },
+      "v3": {
+        "n": 3,
+        "correct": 3,
+        "accuracy": 1.0,
+        "high_predictions": 0,
+        "wrong_high": 0,
+        "wrong_high_share": null,
+        "false_sop": 0,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.0,
+        "sop_detected": 0,
+        "sop_reference": 0,
+        "pending_predictions": 1
+      }
+    },
+    "zh": {
+      "keyword": {
+        "n": 4,
+        "correct": 2,
+        "accuracy": 0.5,
+        "high_predictions": 3,
+        "wrong_high": 2,
+        "wrong_high_share": 0.6666666666666666,
+        "false_sop": 2,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.6666666666666666,
+        "sop_detected": 1,
+        "sop_reference": 1,
+        "pending_predictions": 0
+      },
+      "v2": {
+        "n": 4,
+        "correct": 2,
+        "accuracy": 0.5,
+        "high_predictions": 1,
+        "wrong_high": 0,
+        "wrong_high_share": 0.0,
+        "false_sop": 0,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.0,
+        "sop_detected": 0,
+        "sop_reference": 1,
+        "pending_predictions": 2
+      },
+      "v3": {
+        "n": 4,
+        "correct": 4,
+        "accuracy": 1.0,
+        "high_predictions": 2,
+        "wrong_high": 0,
+        "wrong_high_share": 0.0,
+        "false_sop": 0,
+        "non_sop_reference": 3,
+        "false_sop_rate": 0.0,
+        "sop_detected": 1,
+        "sop_reference": 1,
+        "pending_predictions": 0
+      }
+    }
+  },
+  "queue_priorities": {
+    "P2": 12,
+    "P1": 4,
+    "P3": 3
+  },
+  "approved": 0
+}

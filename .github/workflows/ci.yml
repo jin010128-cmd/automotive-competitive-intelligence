@@ -1,0 +1,20 @@
+name: Evidence checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild offline workbench and V3 evidence replay
+        run: |
+          python3 src/intelligence.py
+          python3 src/evidence_triage.py
+      - name: Test Python and dashboard logic
+        run: |
+          python3 -m unittest discover -s tests -v
+          node tests/dashboard_logic.cjs
+      - name: Verify committed replay outputs
+        run: |
+          git diff --exit-code -- docs/index.html docs/evidence_review.html outputs/public_claim_replay.csv outputs/public_claim_metrics.json outputs/review_queue_v3.csv

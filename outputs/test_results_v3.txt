@@ -1,0 +1,38 @@
+test_adjacent_approval_only_monitor (test_evidence_triage.EvidenceTriageTests.test_adjacent_approval_only_monitor) ... ok
+test_batch_unknown_duplicate (test_evidence_triage.EvidenceTriageTests.test_batch_unknown_duplicate) ... ok
+test_direct_approval_only_verify (test_evidence_triage.EvidenceTriageTests.test_direct_approval_only_verify) ... ok
+test_duplicate_claim (test_evidence_triage.EvidenceTriageTests.test_duplicate_claim) ... ok
+test_duplicate_id_and_future (test_evidence_triage.EvidenceTriageTests.test_duplicate_id_and_future) ... ok
+test_metrics_reconcile (test_evidence_triage.EvidenceTriageTests.test_metrics_reconcile) ... ok
+test_no_scope_or_sop_upgrade (test_evidence_triage.EvidenceTriageTests.test_no_scope_or_sop_upgrade) ... ok
+test_regression_original (test_evidence_triage.EvidenceTriageTests.test_regression_original) ... ok
+test_rendered_rows_no_approval (test_evidence_triage.EvidenceTriageTests.test_rendered_rows_no_approval) ... ok
+test_review_request_stays_blocked (test_evidence_triage.EvidenceTriageTests.test_review_request_stays_blocked) ... ok
+test_safety_cases (test_evidence_triage.EvidenceTriageTests.test_safety_cases) ... ok
+test_same_document_different_claim (test_evidence_triage.EvidenceTriageTests.test_same_document_different_claim) ... ok
+test_source_claim_count_and_language (test_evidence_triage.EvidenceTriageTests.test_source_claim_count_and_language) ... ok
+test_stale_or_missing_reviewer (test_evidence_triage.EvidenceTriageTests.test_stale_or_missing_reviewer) ... ok
+test_unknown_is_not_approval (test_evidence_triage.EvidenceTriageTests.test_unknown_is_not_approval) ... ok
+test_external (test_extensions.ExtensionTests.test_external) ... ok
+test_fixture_queue (test_extensions.ExtensionTests.test_fixture_queue) ... ok
+test_no_model (test_extensions.ExtensionTests.test_no_model) ... ok
+test_week (test_extensions.ExtensionTests.test_week) ... ok
+test_bad_url (test_intelligence.RegistryTests.test_bad_url) ... ok
+test_desay_transition (test_intelligence.RegistryTests.test_desay_transition) ... ok
+test_duplicate (test_intelligence.RegistryTests.test_duplicate) ... ok
+test_future (test_intelligence.RegistryTests.test_future) ... ok
+test_latest_per_scope (test_intelligence.RegistryTests.test_latest_per_scope) ... ok
+test_no_role_mix (test_intelligence.RegistryTests.test_no_role_mix) ... ok
+test_overclaim (test_intelligence.RegistryTests.test_overclaim) ... ok
+test_regression (test_intelligence.RegistryTests.test_regression) ... ok
+test_unique_registry (test_intelligence.RegistryTests.test_unique_registry) ... ok
+test_url (test_intelligence.RegistryTests.test_url) ... ok
+test_consent (test_llm_draft.DraftTests.test_consent) ... ok
+test_fabricated (test_llm_draft.DraftTests.test_fabricated) ... ok
+test_valid_draft_not_verified (test_llm_draft.DraftTests.test_valid_draft_not_verified) ... ok
+test_wrong_stage (test_llm_draft.DraftTests.test_wrong_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.029s
+
+OK

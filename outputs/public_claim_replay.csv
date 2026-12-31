@@ -1,0 +1,20 @@
+﻿id,url,lang,target,scope,reference,keyword,v2,v3,rule,v2_correct,v3_correct
+P01,https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-starts-mass-production-its-antora-1000-computing-platform,en,Antora 1000 / Lynk & Co 06 EM-P,单域座舱,实际装车/量产,实际装车/量产,待核查,实际装车/量产,explicit_production_or_delivery,False,True
+P02,https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-empowers-changan-mazda-brand-new-experience-intelligent,en,E02 / Mazda CX-50,单域座舱,实际装车/量产,实际装车/量产,待核查,实际装车/量产,explicit_production_or_delivery,False,True
+P03,https://www.zf.com/mobile/en/company/divisions_business_units/research_development/open_source/stories/demonstrator.html,en,ProAI + open-source middleware CES demonstrator,跨域计算,技术发布,实际装车/量产,待核查,技术发布,demonstration_or_public_launch,False,True
+P04,https://www.desaysv.com/newsDetails/516.html,zh,IPU13 + G9SH / Chery A9L（分域）,分域组合,实际装车/量产,实际装车/量产,待核查,实际装车/量产,explicit_production_or_delivery,False,True
+P05,https://www.desaysv.com/newsDetails/550.html,zh,8T8R 4D radar,传感器,订单披露,实际装车/量产,订单披露,订单披露,explicit_selection_or_business_award,True,True
+P06,https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-and-siengine-collaborate-faw-digital-cockpit-platform,en,E04 / FAW,单域座舱,研发合作,实际装车/量产,研发合作,研发合作,development_or_collaboration,True,True
+P07,https://www.desaysv.com/newsDetails/389.html,zh,IPU14 / Geely exhibition,单域智驾,技术发布,技术发布,技术发布,技术发布,demonstration_or_public_launch,True,True
+P08,https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-enters-definitive-agreement-acquire-full-flyme-software,en,Flyme software business acquisition,并购/软件生态,待核查,实际装车/量产,待核查,待核查,transaction_not_product_stage,True,True
+P09,https://www.qualcomm.com/news/releases/2026/01/leapmotor-and-qualcomm-debuts-world-s-first-automotive-central-c,en,D19 dual SA8797P cross-domain controller,跨域计算,技术发布,实际装车/量产,待核查,技术发布,demonstration_or_public_launch,False,True
+P10,https://www.qualcomm.com/news/releases/2026/07/qualcomm-named-bmw-group-s-lead-compute-silicon-provider-for-dig,en,BMW next-decade compute silicon,芯片/SoC,订单披露,待核查,待核查,待核查,insufficient_explicit_evidence,False,False
+P11,https://www.qualcomm.com/news/releases/2026/01/volkswagen-group-and-qualcomm-sign-letter-of-intent-to-power-nex,en,VW/Rivian zonal SDV infotainment SoC LOI,芯片/SoC,待核查,待核查,待核查,待核查,intention_not_order,True,True
+P12,https://www.qualcomm.com/news/releases/2026/04/bosch-and-qualcomm-expand-collaboration-to-strategic-adas-soluti,en,Next-generation ADAS and cockpit business wins,分域组合,订单披露,待核查,待核查,订单披露,explicit_selection_or_business_award,False,True
+P13,https://www.qualcomm.com/news/releases/2026/04/bosch-and-qualcomm-expand-collaboration-to-strategic-adas-soluti,en,Historical Snapdragon cockpit computer deliveries,单域座舱,实际装车/量产,待核查,待核查,实际装车/量产,explicit_production_or_delivery,False,True
+P14,https://www.qualcomm.com/news/releases/2025/09/qualcomm-and-harman-collaborate-to-advance-generative-ai-in-auto,en,AI cockpit / Ready portfolio collaboration,跨域计算,研发合作,研发合作,研发合作,研发合作,development_or_collaboration,True,True
+P15,https://www.desaysv.com/newsDetails/369.html,zh,DRIVE Thor L4 joint development,跨域计算,研发合作,实际装车/量产,待核查,研发合作,development_or_collaboration,False,True
+P16,https://www.mobis.com/kr/aboutus/press.do?category=press&idx=5680,ko,MIS next-generation IVI,单域座舱,研发合作,待核查,待核查,研发合作,development_or_collaboration,False,True
+P17,https://www.mobis.com/kr/aboutus/press.do?category=press&idx=5984,ko,Cockpit module R&D showcase,座舱模块/非计算,技术发布,待核查,待核查,技术发布,demonstration_or_public_launch,False,True
+P18,https://www.mobis.com/kr/aboutus/press.do?category=press&idx=6033,ko,Self-designed power and system semiconductor plan,芯片/SoC,待核查,实际装车/量产,待核查,待核查,insufficient_explicit_evidence,True,True
+P19,https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-deepens-partnership-volkswagen-group-supply-digital,en,Volkswagen Latin America digital cockpit award,单域座舱,订单披露,待核查,待核查,订单披露,explicit_selection_or_business_award,False,True

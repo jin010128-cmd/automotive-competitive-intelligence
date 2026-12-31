@@ -1,0 +1,357 @@
+[
+  {
+    "id": "P01",
+    "date": "2023-11-21",
+    "publisher": "ECARX IR",
+    "company": "ECARX",
+    "role": "系统供应商",
+    "target": "Antora 1000 / Lynk & Co 06 EM-P",
+    "scope": "单域座舱",
+    "lang": "en",
+    "url": "https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-starts-mass-production-its-antora-1000-computing-platform",
+    "fragments": [
+      "powered by the ECARX Antora 1000 computing platform, has entered mass production"
+    ],
+    "reference": "实际装车/量产",
+    "fact": "供应商称领克06 EM-P搭载Antora 1000座舱计算平台并进入量产。",
+    "boundary": "仅06座舱平台，不代表舱驾融合或出货量。",
+    "verification": "确认该平台功能范围、SOP节点及客户需求。"
+  },
+  {
+    "id": "P02",
+    "date": "2023-05-31",
+    "publisher": "ECARX IR",
+    "company": "ECARX / Neusoft",
+    "role": "共同供方",
+    "target": "E02 / Mazda CX-50",
+    "scope": "单域座舱",
+    "lang": "en",
+    "url": "https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-empowers-changan-mazda-brand-new-experience-intelligent",
+    "fragments": [
+      "announced the mass production of intelligent cockpit product customized for Changan Mazda on its CX-50 model"
+    ],
+    "reference": "实际装车/量产",
+    "fact": "亿咖通与东软披露CX-50定制座舱产品量产。",
+    "boundary": "合作公告并非单家独占订单；E02是座舱平台。",
+    "verification": "确认软硬件分工和OEM采购边界。"
+  },
+  {
+    "id": "P03",
+    "date": "2026-03-26",
+    "publisher": "ZF official",
+    "company": "ZF",
+    "role": "系统供应商",
+    "target": "ProAI + open-source middleware CES demonstrator",
+    "scope": "跨域计算",
+    "lang": "en",
+    "url": "https://www.zf.com/mobile/en/company/divisions_business_units/research_development/open_source/stories/demonstrator.html",
+    "fragments": [
+      "a software in the loop setup",
+      "a production ready version of the ZF Pro AI supercomputer"
+    ],
+    "reference": "技术发布",
+    "fact": "ZF介绍CES 2026的软件在环中央计算演示；使用具备量产准备条件的ProAI。",
+    "boundary": "SIL演示不是实际道路测试；平台具备量产条件不代表该中间件组合已量产。",
+    "verification": "工程核实实际车载验证、功能安全及软件组合SOP。"
+  },
+  {
+    "id": "P04",
+    "date": "2025-07-09",
+    "publisher": "Desay SV",
+    "company": "Desay SV",
+    "role": "系统供应商",
+    "target": "IPU13 + G9SH / Chery A9L（分域）",
+    "scope": "分域组合",
+    "lang": "zh",
+    "url": "https://www.desaysv.com/newsDetails/516.html",
+    "fragments": [
+      "IPU13辅助驾驶域控制器",
+      "G9SH智能座舱域控制器，均实现全球首发量产"
+    ],
+    "reference": "实际装车/量产",
+    "fact": "公司披露A9L的IPU13智驾域控制器和G9SH座舱域控制器均量产。",
+    "boundary": "两套域控制器并列，不能认定是单芯舱驾融合。",
+    "verification": "工程确认独立硬件与跨域协同的实际架构。"
+  },
+  {
+    "id": "P05",
+    "date": "2026-02-06",
+    "publisher": "Desay SV",
+    "company": "Desay SV",
+    "role": "系统供应商",
+    "target": "8T8R 4D radar",
+    "scope": "传感器",
+    "lang": "zh",
+    "url": "https://www.desaysv.com/newsDetails/550.html",
+    "fragments": [
+      "已获得国内主流车企的定点",
+      "预计今年内实现全球首个8T8R 4D毫米波雷达量产"
+    ],
+    "reference": "订单披露",
+    "fact": "公司披露雷达获得车企定点，预计年内量产。",
+    "boundary": "定点与未来SOP不同；雷达也不是中央计算产品。",
+    "verification": "仅在雷达专题中核查客户及SOP进度。"
+  },
+  {
+    "id": "P06",
+    "date": "2023-02-06",
+    "publisher": "ECARX IR",
+    "company": "ECARX / SiEngine",
+    "role": "共同供方",
+    "target": "E04 / FAW",
+    "scope": "单域座舱",
+    "lang": "en",
+    "url": "https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-and-siengine-collaborate-faw-digital-cockpit-platform",
+    "fragments": [
+      "have established a strategic collaboration with FAW",
+      "planned for mass production by the end of 2023"
+    ],
+    "reference": "研发合作",
+    "fact": "三方合作开发一汽座舱平台，公告当时计划2023年底量产。",
+    "boundary": "即使当前已超过计划日期也不能自动转为已SOP。",
+    "verification": "另找同期或后续实际SOP公告。"
+  },
+  {
+    "id": "P07",
+    "date": "2024-10-23",
+    "publisher": "Desay SV",
+    "company": "Desay SV",
+    "role": "系统供应商",
+    "target": "IPU14 / Geely exhibition",
+    "scope": "单域智驾",
+    "lang": "zh",
+    "url": "https://www.desaysv.com/newsDetails/389.html",
+    "fragments": [
+      "IPU14首次公开展示",
+      "已接到多家车企预定点"
+    ],
+    "reference": "技术发布",
+    "fact": "IPU14公开展示，公司称收到多家车企预定点。",
+    "boundary": "预定点不是正式定点；到吉利展示也不等于获得吉利订单。",
+    "verification": "销售核查具体客户、预定点转正式定点条款。"
+  },
+  {
+    "id": "P08",
+    "date": "2026-06-22",
+    "publisher": "ECARX IR",
+    "company": "ECARX",
+    "role": "收购方",
+    "target": "Flyme software business acquisition",
+    "scope": "并购/软件生态",
+    "lang": "en",
+    "url": "https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-enters-definitive-agreement-acquire-full-flyme-software",
+    "fragments": [
+      "definitive agreement to acquire the entire Flyme software business portfolio",
+      "in over 2 million production vehicles"
+    ],
+    "reference": "待核查",
+    "fact": "亿咖通宣布正式收购协议；同文披露已有Flyme Auto装车。",
+    "boundary": "已部署旧软件不代表并购已经交割或新融合控制器已SOP。",
+    "verification": "核实交割公告、软件权属和客户授权，不据此判断硬件订单。"
+  },
+  {
+    "id": "P09",
+    "date": "2026-01-05",
+    "publisher": "Qualcomm",
+    "company": "Leapmotor / Qualcomm",
+    "role": "OEM+芯片生态",
+    "target": "D19 dual SA8797P cross-domain controller",
+    "scope": "跨域计算",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2026/01/leapmotor-and-qualcomm-debuts-world-s-first-automotive-central-c",
+    "fragments": [
+      "D19 to become first mass-production vehicle",
+      "Making its debut at Qualcomm Booth"
+    ],
+    "reference": "技术发布",
+    "fact": "CES发布D19双芯跨域方案，文中有未来量产车型及进入量产的描述。",
+    "boundary": "短证据与正文语态存在不确定性，保守记展示，单独核对SOP；双芯不是单芯。",
+    "verification": "核实OEM实际上市、SOP、控制器供货主体与软硬件边界。"
+  },
+  {
+    "id": "P10",
+    "date": "2026-07-29",
+    "publisher": "Qualcomm",
+    "company": "Qualcomm",
+    "role": "芯片生态",
+    "target": "BMW next-decade compute silicon",
+    "scope": "芯片/SoC",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2026/07/qualcomm-named-bmw-group-s-lead-compute-silicon-provider-for-dig",
+    "fragments": [
+      "BMW Group selects Qualcomm as its leading compute silicon provider",
+      "with model programs starting next decade"
+    ],
+    "reference": "订单披露",
+    "fact": "公告公布宝马未来车型计算芯片供应合作；项目计划下个十年启动。",
+    "boundary": "芯片供应选择，不代表Tier 1控制器订单，也无明确数量或SOP。",
+    "verification": "确认目标车型、采购层级、硬件集成方及时间。"
+  },
+  {
+    "id": "P11",
+    "date": "2026-01-08",
+    "publisher": "Qualcomm",
+    "company": "Qualcomm / VW",
+    "role": "芯片生态",
+    "target": "VW/Rivian zonal SDV infotainment SoC LOI",
+    "scope": "芯片/SoC",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2026/01/volkswagen-group-and-qualcomm-sign-letter-of-intent-to-power-nex",
+    "fragments": [
+      "a Letter of Intent (LOI) for a long-term supply agreement",
+      "starting in 2027"
+    ],
+    "reference": "待核查",
+    "fact": "大众与高通签署长期供货意向书，计划从2027年提供信息娱乐SoC。",
+    "boundary": "意向书不是正式定点或确定订单。",
+    "verification": "查正式合同/定点、适用地域、实际RFQ及采购主体。"
+  },
+  {
+    "id": "P12",
+    "date": "2026-04-10",
+    "publisher": "Qualcomm",
+    "company": "Bosch / Qualcomm",
+    "role": "共同供方",
+    "target": "Next-generation ADAS and cockpit business wins",
+    "scope": "分域组合",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2026/04/bosch-and-qualcomm-expand-collaboration-to-strategic-adas-soluti",
+    "fragments": [
+      "secured significant new business wins for both next-generation ADAS and cockpit solutions"
+    ],
+    "reference": "订单披露",
+    "fact": "公告称双方下一代智驾及座舱方案赢得新业务。",
+    "boundary": "未披露具体客户、供货量或舱驾一体量产。",
+    "verification": "销售核对是否为各自域产品订单及客户/平台。"
+  },
+  {
+    "id": "P13",
+    "date": "2026-04-10",
+    "publisher": "Qualcomm",
+    "company": "Bosch",
+    "role": "系统供应商",
+    "target": "Historical Snapdragon cockpit computer deliveries",
+    "scope": "单域座舱",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2026/04/bosch-and-qualcomm-expand-collaboration-to-strategic-adas-soluti",
+    "fragments": [
+      "Bosch delivers over 10 million cockpit computers"
+    ],
+    "reference": "实际装车/量产",
+    "fact": "同一公告披露博世历年座舱计算机累计交付超过1000万台。",
+    "boundary": "这里是交付证据（非终端装车量）；不能把历史量给下一代ADAS新订单。",
+    "verification": "核对累计期间、OEM覆盖及具体供货层级。"
+  },
+  {
+    "id": "P14",
+    "date": "2025-09-10",
+    "publisher": "Qualcomm",
+    "company": "HARMAN / Qualcomm",
+    "role": "共同供方",
+    "target": "AI cockpit / Ready portfolio collaboration",
+    "scope": "跨域计算",
+    "lang": "en",
+    "url": "https://www.qualcomm.com/news/releases/2025/09/qualcomm-and-harman-collaborate-to-advance-generative-ai-in-auto",
+    "fragments": [
+      "Collaboration on AI enabled cockpit and ADAS solutions",
+      "HARMAN’s market-ready automotive product portfolio"
+    ],
+    "reference": "研发合作",
+    "fact": "双方合作AI座舱与ADAS解决方案及联合市场推广。",
+    "boundary": "market-ready不是SOP；是否实际融合为一个控制器仍未知。",
+    "verification": "产品团队核实软硬件集成方式、目标OEM、采购关系。"
+  },
+  {
+    "id": "P15",
+    "date": "2024-04-28",
+    "publisher": "Desay SV",
+    "company": "Desay SV / Hyper / NVIDIA",
+    "role": "共同供方",
+    "target": "DRIVE Thor L4 joint development",
+    "scope": "跨域计算",
+    "lang": "zh",
+    "url": "https://www.desaysv.com/newsDetails/369.html",
+    "fragments": [
+      "共同研发推动新一代舱驾一体",
+      "昊铂计划于2025年量产L4车型"
+    ],
+    "reference": "研发合作",
+    "fact": "三方签约共同开发新一代舱驾一体及中央计算；当时提出2025年车型目标。",
+    "boundary": "研发协议与计划不证明实际量产，L4能力目标不等同获准道路运营。",
+    "verification": "确认实际整车项目状态、系统边界及验证。"
+  },
+  {
+    "id": "P16",
+    "date": "2022-10-10",
+    "publisher": "Hyundai Mobis KR",
+    "company": "Hyundai Mobis / Luxoft",
+    "role": "共同供方",
+    "target": "MIS next-generation IVI",
+    "scope": "单域座舱",
+    "lang": "ko",
+    "url": "https://www.mobis.com/kr/aboutus/press.do?category=press&idx=5680",
+    "fragments": [
+      "차세대 차량용 인포테인먼트 플랫폼을 공동 개발하고",
+      "선보인다고 10일 밝혔다"
+    ],
+    "reference": "研发合作",
+    "fact": "摩比斯与Luxoft共同开发下一代IVI，并宣布计划在展会上展示。",
+    "boundary": "共同开发与预告展出并非既成量产。",
+    "verification": "查后续展出、车企定点及量产车型。"
+  },
+  {
+    "id": "P17",
+    "date": "2024-11-11",
+    "publisher": "Hyundai Mobis KR",
+    "company": "Hyundai Mobis",
+    "role": "系统供应商",
+    "target": "Cockpit module R&D showcase",
+    "scope": "座舱模块/非计算",
+    "lang": "ko",
+    "url": "https://www.mobis.com/kr/aboutus/press.do?category=press&idx=5984",
+    "fragments": [
+      "모듈 분야의 연구개발 성과를 대거 공개했다",
+      "총 22개 모듈 신기술을 선보였다"
+    ],
+    "reference": "技术发布",
+    "fact": "摩比斯展示模块研发成果，含座舱、底盘等22项新技术。",
+    "boundary": "这里的座舱模块不是座舱域控；22项不是订单或平台项目数。",
+    "verification": "仅归于模块技术话题，不纳入中央计算竞对成熟度。"
+  },
+  {
+    "id": "P18",
+    "date": "2025-03-18",
+    "publisher": "Hyundai Mobis KR",
+    "company": "Hyundai Mobis",
+    "role": "系统供应商",
+    "target": "Self-designed power and system semiconductor plan",
+    "scope": "芯片/SoC",
+    "lang": "ko",
+    "url": "https://www.mobis.com/kr/aboutus/press.do?category=press&idx=6033",
+    "fragments": [
+      "올해 전동화와 전장, 램프 등 핵심부품용 반도체 연구개발과 신뢰성 검증을 마치고 양산을 시작한다고"
+    ],
+    "reference": "待核查",
+    "fact": "公司公告表示当年完成相关研发和可靠性验证后启动芯片生产。",
+    "boundary": "年度计划不是实际量产；电源和灯驱动芯片不等于舱驾SoC。",
+    "verification": "查看后续明确量产及特定料号披露。"
+  },
+  {
+    "id": "P19",
+    "date": "2025-11-13",
+    "publisher": "ECARX IR",
+    "company": "ECARX",
+    "role": "系统供应商",
+    "target": "Volkswagen Latin America digital cockpit award",
+    "scope": "单域座舱",
+    "lang": "en",
+    "url": "https://ir.ecarxgroup.com/news-releases/news-release-details/ecarx-deepens-partnership-volkswagen-group-supply-digital",
+    "fragments": [
+      "announced an award from the Volkswagen Group to provide advanced digital cockpit solutions"
+    ],
+    "reference": "订单披露",
+    "fact": "亿咖通公告获大众拉美多个车型座舱业务，既有项目平台扩展。",
+    "boundary": "定点不证明已量产、报价或数量。",
+    "verification": "确认车型、地域、供货周期、产品配置及RFQ。"
+  }
+]

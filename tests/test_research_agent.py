@@ -97,13 +97,13 @@ class MigrationTest(unittest.TestCase):
                 c.executescript(old_ddl);c.execute('PRAGMA user_version=1');c.execute("INSERT INTO meta VALUES('workspace_epoch',?)",(uid(),))
                 c.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)',('old-task','V4 data','old question','scope','draft','未丢失',0,1,uid(),now(),now()))
             s=Store(path)
-            self.assertEqual(s.info()['schema'],2);self.assertEqual(s.task('old-task')['notes'],'未丢失')
+            self.assertEqual(s.info()['schema'],3);self.assertEqual(s.task('old-task')['notes'],'未丢失')
             legacy=next(x for x in s.backups_list() if x['reason']=='before-migration')
             self.assertEqual(legacy['schema'],1)
             a=Agent(s);r=a.start('old-task',{'question':'全部证据'},s.info()['epoch'])
             self.assertEqual(r['status'],'completed')
             out=s.restore_backup(legacy['id'],'RESTORE',s.info()['epoch'])
-            self.assertEqual(s.info()['schema'],2);self.assertEqual(s.task('old-task')['notes'],'未丢失')
+            self.assertEqual(s.info()['schema'],3);self.assertEqual(s.task('old-task')['notes'],'未丢失')
             self.assertEqual(a.list('old-task'),[]);self.assertEqual(out['epoch'],s.info()['epoch'])
 class AgentApiTest(unittest.TestCase):
     def test_agent_http_workflow(self):

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "semi/S01",
+    "title": "High NA EUV — Intel 18A 部分产品",
+    "company": "ASML",
+    "scope": "High NA EUV / Intel 指定工艺层",
+    "date": "2026-07-15",
+    "url": "https://www.investor.asml.com/news-releases/news-release-details/high-na-euv-reaches-new-readiness-milestone",
+    "stage": "客户生产应用",
+    "evidence": "entered high-volume manufacturing for a subset",
+    "fact": "ASML 公告称 Intel Foundry 已使用 EXE High NA EUV 制造部分处理器产品。",
+    "boundary": "公司自述；仅指定产品与工艺层。不代表所有技术节点、设备销量或新增订单。"
+  },
+  {
+    "id": "semi/S02",
+    "title": "Kinex、Xtera、PROVision 10 产品发布",
+    "company": "Applied Materials",
+    "scope": "混合键合、外延、电子束量测",
+    "date": "2025-10-07",
+    "url": "https://investor.appliedmaterials.com/news-releases/news-release-details/applied-materials-unveils-next-gen-chipmaking-products",
+    "stage": "产品发布",
+    "evidence": "introduced new semiconductor manufacturing systems",
+    "fact": "应用材料发布面向先进逻辑、DRAM及先进封装的新设备组合。",
+    "boundary": "产品发布不代表具体客户验收、订单或交付量。"
+  },
+  {
+    "id": "semi/S03",
+    "title": "DRAM 和先进封装设备组合",
+    "company": "Applied Materials",
+    "scope": "外延、CMP、沉积、电子束量测",
+    "date": "2026-06-25",
+    "url": "https://www.appliedmaterials.com/us/en/newsroom/press-releases/062526-applied-materials-introduces-new-systems-accelerate-dram-adv-pkg-ai-chips.html",
+    "stage": "产品发布",
+    "evidence": "introduced a suite of new chipmaking systems",
+    "fact": "发布面向DRAM和先进封装的多种制造与量测设备。",
+    "boundary": "未据此确认具体客户、出货数量或销售额。"
+  },
+  {
+    "id": "semi/S04",
+    "title": "晶体管与布线设备",
+    "company": "Applied Materials",
+    "scope": "GAA 及金属布线/多设备组合",
+    "date": "2026-02-10",
+    "url": "https://www.appliedmaterials.com/us/en/newsroom/press-releases/021026-applied-materials-unveils-transistor-and-wiring-innovations-for-faster-ai-chips.html",
+    "stage": "待核查",
+    "evidence": "now being used by multiple leading foundry-logic manufacturers",
+    "fact": "公告称多家代工逻辑厂商正在使用新系统。",
+    "boundary": "公司自述使用，不等于所有新设备均已批量交付，客户名单及商业数量未披露；生产规模仍待核实。"
+  },
+  {
+    "id": "semi/S05",
+    "title": "Centris Spectral SiN ALD / Producer Selectra Mo Etch",
+    "company": "Applied Materials",
+    "scope": "先进逻辑和存储的沉积/选择性刻蚀",
+    "date": "2026-06-15",
+    "url": "https://www.appliedmaterials.com/us/en/newsroom/press-releases/061526-applied-materials-unveils-deposition-selective-etch-systems-to-advance-3d-chip-scaling.html",
+    "stage": "待核查",
+    "evidence": "being used by leading logic and memory chipmakers",
+    "fact": "公告称设备正在领先逻辑与存储芯片企业使用。",
+    "boundary": "公司自述使用，未确认订单和部署规模；生产规模仍需核查。"
+  },
+  {
+    "id": "semi/S06",
+    "title": "Akara 导体刻蚀技术",
+    "company": "Lam Research",
+    "scope": "导体等离子体刻蚀",
+    "date": "2025-02-19",
+    "url": "https://newsroom.lamresearch.com/2025-02-19-Lam-Research-Unveils-Industrys-Most-Advanced-Conductor-Etch-Technology-to-Date?asPDF=",
+    "stage": "产品发布",
+    "evidence": "today introduced Akara",
+    "fact": "泛林发布 Akara 等离子体刻蚀设备。",
+    "boundary": "产品发布；不能由此推断客户确认、量产设备出货或收入。"
+  }
+]

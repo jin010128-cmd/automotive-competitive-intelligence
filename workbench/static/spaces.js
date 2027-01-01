@@ -1,0 +1,5 @@
+"use strict";
+const box=document.getElementById("spaces"),notice=document.getElementById("spaceNotice");
+async function request(method="GET",body){const r=await fetch("/spaces/api",{method,headers:{"Content-Type":"application/json","X-Workbench-Client":"local-ui"},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw Error(data.detail);return data}
+(async()=>{try{for(const s of await request()){const a=document.createElement("a");a.href=s.url;a.className="button space-card";const h=document.createElement("h3");h.textContent=s.name;const p=document.createElement("p");p.textContent=s.industry+" · "+s.source_count+" 条登记证据";a.append(h,p);box.append(a)}}catch(e){notice.textContent=e.message}})();
+document.getElementById("spaceForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);const b=e.target.querySelector("button");b.disabled=true;try{const r=await request("POST",{preset:f.get("preset"),name:f.get("name"),examples:f.has("examples")});location.href=r.url}catch(err){notice.textContent=err.message;b.disabled=false}});

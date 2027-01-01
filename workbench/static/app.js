@@ -1,5 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
+const prefix=location.pathname.startsWith("/w/")?location.pathname.replace(/\/$/,""):"";
 const statusText={draft:"草稿",in_progress:"研究中",review:"待复核",done:"已完成"};
 const dispositionText={pending:"待核查",monitor:"纳入监控",request_evidence:"补充证据",reject:"不采用"};
 let epoch="",current=null,dirty=false,seq=0,timer=null,saving=null,deleted=false,library=[],linked=new Set(),agentBusy=false,modelAvailable=false;
@@ -10,11 +11,11 @@ function button(txt,fn,cls){const b=el("button",txt,cls);b.type="button";b.addEv
 async function api(path,method="GET",data){
   const headers={};
   if(method!=="GET"){headers["Content-Type"]="application/json";headers["X-Workbench-Client"]="local-ui";headers["X-Workspace-Epoch"]=epoch}
-  let r;try{r=await fetch("/api"+path,{method,headers,body:method==="GET"?undefined:JSON.stringify(data??{})})}
+  let r;try{r=await fetch(prefix+"/api"+path,{method,headers,body:method==="GET"?undefined:JSON.stringify(data??{})})}
   catch(e){throw Error("无法连接本地服务；未确认保存，请保留页面并重试。")}
   const val=await r.json();if(!r.ok){const err=Error(typeof val.detail==="string"?val.detail:"操作失败");err.status=r.status;throw err}return val
 }
-async function loadInfo(){const i=await api("/info");epoch=i.epoch;$("connection").textContent="本地数据库已连接 · "+i.source_count+" 条证据";$("dbPath").textContent=i.path;$("backupWarning").textContent=i.backup_warning||"";modelAvailable=!!i.model_planner_configured;$("modelOption").disabled=!modelAvailable;$("modelStatus").textContent=modelAvailable?"模型规划器已配置；仅在逐次授权后调用。":"未配置模型端点：可以正常使用本地规划；不调用外部API。";if(!modelAvailable)$("agentMode").value="local";agentModeChange()}
+async function loadInfo(){const i=await api("/info");epoch=i.epoch;$("connection").textContent="本地数据库已连接 · "+i.source_count+" 条证据";$("dbPath").textContent=i.path;$("backupPath").textContent=i.backup_path||"";$("backupWarning").textContent=i.backup_warning||"";modelAvailable=!!i.model_planner_configured;$("modelOption").disabled=!modelAvailable;$("modelStatus").textContent=modelAvailable?"模型规划器已配置；仅在逐次授权后调用。":"未配置模型端点：可以正常使用本地规划；不调用外部API。";if(!modelAvailable)$("agentMode").value="local";agentModeChange()}
 function values(){return Object.fromEntries(fields.map(k=>[k,$(k).value]))}
 function showSave(t){$("saveState").textContent=t}
 function markDirty(){if(!current||current.deleted)return;dirty=true;seq++;showSave("有未保存修改");clearTimeout(timer);timer=setTimeout(()=>saveTask().catch(e=>message(e.message)),1100)}
@@ -46,24 +47,24 @@ function renderTask(t){
   for(const k of fields){$(k).value=t[k];$(k).disabled=!!t.deleted}
   $("save").disabled=!!t.deleted;$("history").disabled=!!t.deleted;$("showLibrary").disabled=!!t.deleted;
   $("recycle").textContent=t.deleted?"恢复任务":"移入回收站";
-  $("csv").href="/api/tasks/"+t.id+"/export.csv";$("md").href="/api/tasks/"+t.id+"/export.md";
+  $("csv").href=prefix+"/api/tasks/"+t.id+"/export.csv";$("md").href=prefix+"/api/tasks/"+t.id+"/export.md";
   showSave(t.deleted?"已移入回收站":"已保存 · v"+t.version);$("taskMeta").textContent="版本 "+t.version+" · "+t.updated;
 }
 async function loadTasks(){const list=await api("/tasks?deleted="+deleted);$("tasks").replaceChildren();if(!list.length)$("tasks").append(el("p",deleted?"回收站为空":"暂无任务","small"));
   for(const t of list){const b=button(t.title,async()=>{if(!await flush())return;renderTask(await api("/tasks/"+t.id));await loadLinks();await loadTasks()}, "task"+(current?.id===t.id?" active":""));b.append(el("small",(statusText[t.status]||t.status)+" · v"+t.version));$("tasks").append(b)}
 }
-async function selectView(v){if(!await flush())return;for(const id of ["research","library","backups"])$(id).hidden=id!==v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));message("");
-  if(v==="library"){library=await api("/sources");renderLibrary()}else if(v==="backups"){await loadInfo();await loadBackups()}else await loadTasks();
+async function selectView(v){if(!await flush())return;for(const id of ["research","library","backups","monitor","settings","feedback"])$(id).hidden=id!==v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));message("");
+  if(v==="library"){library=await api("/sources");renderLibrary()}else if(v==="backups"){await loadInfo();await loadBackups()}else if(v==="monitor")await loadMonitors();else if(v==="settings")await loadProfile();else if(v==="feedback")await loadFeedback();else await loadTasks();
 }
 function showNew(){if(deleted){deleted=false;$("live").classList.add("active");$("trash").classList.remove("active")} $("newTaskForm").reset();$("taskDialog").showModal()}
 function safeLink(s){try{const u=new URL(s);if(u.protocol!=="https:")return null;return u.href}catch{return null}}
 function sourceCard(r){const box=el("article",undefined,"source");box.append(el("h3",r.title),el("span",r.origin+" · "+r.stage,"badge"),el("p",r.company+" · "+r.product_scope+" · "+r.published,"small"),el("p",r.fact||r.evidence),el("p","限制："+r.boundary,"small"));const link=safeLink(r.url);if(link){const a=el("a","原始来源");a.href=link;a.target="_blank";a.rel="noopener noreferrer";box.append(a)}return box}
 async function loadLinks(){if(!current)return;const id=current.id,rows=await api("/tasks/"+id+"/sources");if(current?.id!==id)return;linked=new Set(rows.map(r=>r.id));$("links").replaceChildren();if(!rows.length)$("links").append(el("p","尚无关联证据。点击选择证据。","small"));for(const r of rows){const b=sourceCard(r);const label=el("label","处理状态");const sel=el("select");for(const [k,v] of Object.entries(dispositionText)){const o=el("option",v);o.value=k;sel.append(o)}sel.value=r.disposition;sel.disabled=!!current.deleted;label.append(sel);b.append(label);const n=el("textarea");n.rows=2;n.placeholder="复核理由 / 下一步待验证";n.value=r.note;n.disabled=!!current.deleted;const reviewer=el("input");reviewer.placeholder="评审者匿名名称（非身份认证）";reviewer.value=r.reviewer;reviewer.disabled=!!current.deleted;b.append(n,reviewer);const save=button("保存审核记录",async()=>{if(!await flush())return;await api("/tasks/"+id+"/source","PUT",{source_id:r.id,revision:r.revision,disposition:sel.value,note:n.value,reviewer:reviewer.value});await loadLinks();message("审核记录已保存（不自动作为商业模型输入）")});save.disabled=!!current.deleted;b.append(save);$("links").append(b)}}
 function renderLibrary(){const q=$("sourceSearch").value.toLowerCase();$("librarySummary").textContent=library.length+" 条独立记录，来源可能重复；V3候选及自建资料均待核查。";$("libraryTask").textContent=current&&!current.deleted?"添加到任务："+current.title:"请在任务页面选定一个进行中的任务后关联证据。";$("sourceList").replaceChildren();for(const r of library.filter(r=>JSON.stringify(r).toLowerCase().includes(q))){const b=sourceCard(r);const btn=button(linked.has(r.id)?"已关联":"添加到当前任务",async()=>{if(!current||current.deleted)return;await api("/tasks/"+current.id+"/sources","POST",{source_id:r.id});await loadLinks();renderLibrary()});btn.disabled=!current||!!current.deleted||linked.has(r.id);b.append(btn);$("sourceList").append(b)}}
-async function loadBackups(){const data=await api("/backups");$("backupList").replaceChildren();for(const x of data){const b=el("div",undefined,"row-card");b.append(el("h3",x.reason+" · "+x.created),el("p",x.id+" · "+Math.ceil(x.bytes/1024)+" KiB","small"),button("恢复此快照",async()=>{if(!await flush())return;if(prompt("将替换整个当前工作区；先创建恢复前快照。输入 RESTORE 确认：")!=="RESTORE")return;const r=await api("/backups/"+x.id+"/restore","POST",{confirm:"RESTORE"});epoch=r.epoch;renderTask(null);linked.clear();await loadInfo();await loadTasks();await loadBackups();message("恢复完成；恢复前快照："+r.safety_backup)}));$("backupList").append(b)}}
+async function loadBackups(){const data=await api("/backups");$("backupSummary").textContent=data.length?"最近成功备份："+data[0].created+" · "+data.length+" 个快照（本机时刻可能与UTC不同）":"尚无快照";$("backupList").replaceChildren();for(const x of data){const b=el("div",undefined,"row-card");b.append(el("h3",x.reason+" · "+x.created),el("p",x.id+" · "+Math.ceil(x.bytes/1024)+" KiB","small"),button("恢复此快照",async()=>{if(!await flush())return;if(prompt("将替换整个当前工作区；先创建恢复前快照。输入 RESTORE 确认：")!=="RESTORE")return;const r=await api("/backups/"+x.id+"/restore","POST",{confirm:"RESTORE"});epoch=r.epoch;renderTask(null);linked.clear();await loadInfo();await loadTasks();await loadBackups();message("恢复完成；恢复前快照："+r.safety_backup)}));const dl=el("a","下载已校验备份包","button");dl.href=prefix+"/api/backups/"+x.id+"/download";b.append(dl);$("backupList").append(b)}}
 async function history(){if(!await flush()||!current)return;const versions=await api("/tasks/"+current.id+"/history");$("versionList").replaceChildren();for(const v of versions){const b=el("div",undefined,"row-card");b.append(el("h3","v"+v.version+" · "+v.operation),el("p",v.created,"small"),el("p",v.snapshot.title),el("p",v.snapshot.notes.slice(0,180)||"（无笔记）","small"),button("恢复内容为新版本",async()=>{if(!confirm("此操作将创建新版本，保留当前内容历史。"))return;renderTask(await api("/tasks/"+current.id+"/history/"+v.version+"/restore","POST",{revision:current.revision}));$("historyDialog").close();await loadTasks();await loadLinks()}));$("versionList").append(b)}$("historyDialog").showModal()}
 const agentStatuses={planned:"计划待执行",running:"运行中／可能曾中断",completed:"已完成",failed:"失败，可重试"};
-const toolNames={search:"检索本地证据",linked:"读取已关联证据",all:"读取本地全库",count:"统计证据口径",timeline:"整理同产品时间线",report:"生成带来源研究草稿"};
+const toolNames={knowledge:"检索本地知识片段",search:"检索本地证据",linked:"读取已关联证据",all:"读取本地全库",count:"统计证据口径",timeline:"整理同产品时间线",report:"生成带来源研究草稿"};
 function agentModeChange(){const remote=$("agentMode").value==="model";$("consentLabel").hidden=!remote; $("agentConsent").checked=false;}
 async function loadAgentHistory(){
   if(!current||current.deleted)return;
@@ -84,7 +85,7 @@ function renderAgentRun(r){
     line.append(el("strong",(i+1)+". "+(toolNames[p.tool]||p.tool)+" · "+(observation?"已完成":"待执行")));
     if(observation){
       const result=observation.result;
-      if(["search","all","linked"].includes(p.tool))line.append(el("p","匹配 "+result.matched+" 条，纳入 "+result.included+" 条；关键词："+(result.filters.keywords.join(", ")||"无"),"small"));
+      if(["search","knowledge","all","linked"].includes(p.tool))line.append(el("p","匹配 "+result.matched+" 条，纳入 "+result.included+" 条；关键词："+(result.filters.keywords.join(", ")||"无"),"small"));
       if(p.tool==="count")line.append(el("p",result.records_in_snapshot+" 条记录，"+result.unique_urls+" 个来源地址","small"));
       if(p.tool==="timeline")line.append(el("p",result.groups.length+" 个公司/产品/范围组合","small"));
     }
@@ -92,11 +93,16 @@ function renderAgentRun(r){
   }
   if(r.status==="completed"){
     const pre=el("pre",r.report,"agent-report");host.append(pre);
-    const actions=el("div",undefined,"actions"),download=el("a","导出草稿 Markdown","button");download.href="/api/agent-runs/"+r.id+"/export.md";
+    const actions=el("div",undefined,"actions"),download=el("a","导出草稿 Markdown","button");download.href=prefix+"/api/agent-runs/"+r.id+"/export.md";
     const save=button(r.saved_version?"已保存到任务 v"+r.saved_version:"人工确认，保存草稿到任务笔记",async()=>{
       if(!current||current.id!==r.task_id||!await flush()||!confirm("保存完整研究草稿到笔记？这不代表审核通过，原笔记保留且可恢复。"))return;
       renderTask(await api("/agent-runs/"+r.id+"/save","POST",{revision:current.revision,confirm:true}));await loadTasks();renderAgentRun(await api("/agent-runs/"+r.id));message("草稿已作为新版本写入任务笔记。")
-    },"primary");save.disabled=!!r.saved_version;actions.append(save,download);host.append(actions)
+    },"primary");save.disabled=!!r.saved_version;const word=el("a","导出 Word","button");word.href=prefix+"/api/agent-runs/"+r.id+"/export.docx";
+    actions.append(save,download,word);host.append(actions);
+    const answers=el("div",undefined,"agent-section");host.append(answers);
+    const showAnswers=async()=>{const rows=await api("/agent-runs/"+r.id+"/answers");answers.replaceChildren();for(const a of rows){const b=el("div",undefined,"row-card");b.append(el("h3","模型综合草稿 · "+a.model),el("p","仅检查了来源ID与原文摘录；语义、商业判断仍需人工复核。","warn"));for(const c of a.result.claims)b.append(el("p",c.statement+" ["+c.source_id+"]"),el("p","摘录："+c.quote,"small"));for(const q of a.result.unknowns)b.append(el("p","待确认："+q,"small"));answers.append(b)}};
+    showAnswers().catch(e=>message(e.message));
+    if(modelAvailable){const compose=button("模型综合证据（另行授权）",async()=>{if(!confirm("将本任务问题和最多12条登记的公开证据短摘录、标题、边界发送至配置的模型。确认全部是公开非敏感信息，同意可能产生的费用？不发送任务笔记。"))return;compose.disabled=true;try{await api("/agent-runs/"+r.id+"/answers","POST",{consent:true});await showAnswers()}finally{compose.disabled=false}});actions.append(compose)}
   }else{
     host.append(button("继续执行（复用已完成步骤）",async()=>{
       if(agentBusy||!current||current.id!==r.task_id)return;
@@ -137,4 +143,34 @@ bind("backup",async()=>{if(!await flush())return;const b=await api("/backups","P
 $("sourceSearch").addEventListener("input",renderLibrary);
 $("newTaskForm").addEventListener("submit",async e=>{e.preventDefault();try{renderTask(await api("/tasks","POST",Object.fromEntries(new FormData(e.target))));$("taskDialog").close();linked.clear();await loadLinks();await loadTasks()}catch(err){message(err.message)}});
 $("newSourceForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/sources","POST",Object.fromEntries(new FormData(e.target)));$("sourceDialog").close();library=await api("/sources");renderLibrary();message("来源已保存，尚未核实。")}catch(err){message(err.message)}});
-(async()=>{try{await loadInfo();await loadTasks()}catch(e){message(e.message);$("connection").textContent="数据库连接失败"}})();
+(async()=>{try{await loadInfo();await loadProfile();await loadTasks()}catch(e){message(e.message);$("connection").textContent="数据库连接失败"}})();
+
+// Industry settings, discovery and reviewer UX. All collected text rendered as plain text.
+let monitorEdit=null,candidateEdit=null,scanBusy=false;
+function splitList(str){return str.split(/[,，、]/).map(s=>s.trim()).filter(Boolean)}
+function lines(str){return str.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+async function loadProfile(){
+ const p=await api("/profile"),f=$("profileForm");
+ $("workspaceTitle").textContent=p.name;$("workspaceSubtitle").textContent=p.industry+" · 公开证据 · 本地自动保存";
+ f.elements.name.value=p.name;f.elements.industry.value=p.industry;f.elements.aliases.value=Object.entries(p.aliases).map(([k,v])=>k+"="+v.join(", ")).join("\n");f.elements.stages.value=p.stages.join("\n");f.elements.checks.value=p.checks.join("\n");
+}
+$("profileForm").addEventListener("submit",async e=>{e.preventDefault();try{const f=new FormData(e.target),aliases={};for(const l of lines(f.get("aliases"))){const i=l.indexOf("=");if(i<=0)throw Error("每行请使用 名称=别名1,别名2");aliases[l.slice(0,i).trim()]=splitList(l.slice(i+1))}await api("/profile","PUT",{name:f.get("name"),industry:f.get("industry"),aliases,stages:lines(f.get("stages")),checks:lines(f.get("checks"))});await loadProfile();message("行业配置已保存。")}catch(err){message(err.message)}});
+function openMonitor(m=null){monitorEdit=m;const f=$("monitorForm");f.reset();f.elements.url.readOnly=!!m;if(m){f.elements.name.value=m.name;f.elements.url.value=m.url;f.elements.keywords.value=m.keywords.join(", ");f.elements.interval_hours.value=String(m.interval_hours)}$("monitorDialog").showModal()}
+$("monitorForm").addEventListener("submit",async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));await api("/monitors"+(monitorEdit?"/"+monitorEdit.id:""),monitorEdit?"PUT":"POST",{...f,keywords:splitList(f.keywords),interval_hours:Number(f.interval_hours),consent:f.consent==="on",revision:monitorEdit?.revision});$("monitorDialog").close();await loadMonitors();message("公开来源已配置。")}catch(err){message(err.message)}});
+function openCandidate(c){candidateEdit=c;const f=$("candidateForm");f.reset();$("candidateTitle").textContent=c.title;$("candidateLink").href=c.url;$("candidateExcerpt").textContent=c.excerpt||"索引未提供正文摘录；请核对原文。";f.elements.title.value=c.title.slice(0,200);f.elements.published.value=c.published||"";$("candidateDialog").showModal()}
+$("candidateForm").addEventListener("submit",async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));await api("/candidates/"+candidateEdit.id+"/review","POST",{...f,decision:"register",confirm:f.confirm==="on",revision:candidateEdit.revision});$("candidateDialog").close();await loadMonitors();await loadInfo();message("已登记待核查证据。")}catch(err){message(err.message)}});
+async function scan(mid){if(scanBusy)return;if(!confirm("允许向已配置的公开网站发起访问？不会上传研究笔记，不绕过访问限制。"))return;scanBusy=true;$("scanAll").disabled=true;$("scanStatus").textContent="正在检查公开来源，可能需要数十秒…";try{const r=await api("/collect","POST",{monitor_id:mid,consent:true});$("scanStatus").textContent=r.map(x=>x.monitor+"："+x.status+"，新增 "+x.new).join("；")||"没有可检查来源";await loadMonitors()}catch(e){$("scanStatus").textContent=e.message}finally{scanBusy=false;$("scanAll").disabled=false}}
+async function loadMonitors(){
+ const [ms,cs,rs]=await Promise.all([api("/monitors"),api("/candidates"),api("/collection-runs")]);$("monitors").replaceChildren();$("candidates").replaceChildren();$("collectionHistory").replaceChildren();
+ if(!ms.length)$("monitors").append(el("p","还没有来源，先添加模板或自定义官方索引。","small"));
+ for(const m of ms){const b=el("div",undefined,"row-card");b.append(el("h3",m.name),el("p",m.url,"small"),el("p",(m.interval_hours?"每"+m.interval_hours+"小时（程序运行时）":"仅手动")+" · 最近尝试 "+(m.last_attempt||"从未")+(m.keywords.length?" · "+m.keywords.join(", "):""),"small"),button("检查此来源",()=>scan(m.id)),button("编辑",()=>openMonitor(m)));$("monitors").append(b)}
+ if(!cs.length)$("candidates").append(el("p","没有新候选。采集失败和无新增不同，请查看运行记录。","small"));
+ for(const c of cs){const b=el("article",undefined,"source");b.append(el("h3",c.title),el("p",c.published||"发布日期待核实","small"),el("p",c.excerpt||"只有索引标题，必须核对原文。"),el("p",{pending:"待复核",registered:"已登记为待核查证据",dismissed:"不采用"}[c.state]||c.state,"small"));const a=el("a","原始来源");a.href=c.url;a.target="_blank";a.rel="noopener noreferrer";b.append(a);
+ if(c.state==="pending"){b.append(button("核实并登记",()=>openCandidate(c),"primary"),button("不采用",async()=>{const note=prompt("不采用的原因");if(!note?.trim())return;await api("/candidates/"+c.id+"/review","POST",{decision:"dismiss",note,revision:c.revision});await loadMonitors()}))}else b.append(el("p",c.review_note,"small"));$("candidates").append(b)}
+ for(const r of rs){const b=el("div",undefined,"row-card");b.append(el("strong",r.name+" · "+r.status),el("p",r.created+" · 新增 "+r.discovered+" · "+r.detail,"small"));$("collectionHistory").append(b)}
+}
+bind("monitorAdd",()=>openMonitor());bind("refreshMonitors",loadMonitors);bind("scanAll",()=>scan(null));bind("presetAuto",async()=>{await api("/monitors/presets/auto","POST");await loadMonitors()});bind("presetSemi",async()=>{await api("/monitors/presets/semi","POST");await loadMonitors()});
+bind("weeklyAgent",async()=>{if(!current||!await flush())return;const end=new Date(),start=new Date(end);start.setDate(start.getDate()-6);const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");$("agentQuestion").value="统计全部证据的本周进展及时间线";$("agentKeywords").value="";$("agentStart").value=fmt(start);$("agentEnd").value=fmt(end);$("agentMode").value="local";agentModeChange();$("runAgent").click()});
+$("spacesLink").addEventListener("click",async e=>{e.preventDefault();if(await flush())location.href="/spaces"});
+$("feedbackForm").addEventListener("submit",async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));await api("/feedback","POST",{...f,task_id:current?.id||null,manual_minutes:f.manual_minutes===""?null:Number(f.manual_minutes),agent_minutes:f.agent_minutes===""?null:Number(f.agent_minutes)});e.target.reset();await loadFeedback();message("反馈已记录。")}catch(err){message(err.message)}});
+async function loadFeedback(){const data=await api("/feedback");$("feedbackList").replaceChildren();for(const r of data){const b=el("div",undefined,"row-card");b.append(el("h3",r.kind+" · "+r.created),el("p",r.note),el("p","人工 "+(r.manual_minutes??"未测")+" 分钟 / Agent+人工 "+(r.agent_minutes??"未测")+" 分钟 · "+r.quality,"small"));$("feedbackList").append(b)}}

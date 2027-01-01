@@ -1,0 +1,1 @@
+case_id,workspace,source_url,published,product_scope,reference_stage,reference_excerpt,reviewer_a,reviewer_b,adjudicated_stage,method,pred_stage,source_quote_ok,semantic_support,severe_error,abstained,manual_seconds,agent_seconds,review_seconds,api_cost,version,error_type,evaluator_note

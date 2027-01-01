@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
-SCHEMA=2
+SCHEMA=3
 STATUSES={'draft','in_progress','review','done'}
 DISPOSITIONS={'pending','monitor','request_evidence','reject'}
 class Conflict(Exception): pass
@@ -47,18 +47,28 @@ CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY,task_id TEXT NOT NULL 
 CREATE TABLE IF NOT EXISTS agent_steps(run_id TEXT NOT NULL REFERENCES agent_runs(id),step INTEGER NOT NULL,
  tool TEXT NOT NULL,args TEXT NOT NULL,result TEXT NOT NULL,created TEXT NOT NULL,
  PRIMARY KEY(run_id,step));
+CREATE TABLE IF NOT EXISTS monitors(id TEXT PRIMARY KEY,name TEXT NOT NULL,url TEXT NOT NULL UNIQUE,keywords TEXT NOT NULL,
+ interval_hours INTEGER NOT NULL DEFAULT 0,last_attempt TEXT NOT NULL DEFAULT '',revision TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS candidates(id TEXT PRIMARY KEY,monitor_id TEXT NOT NULL REFERENCES monitors(id),url TEXT NOT NULL UNIQUE,
+ title TEXT NOT NULL,published TEXT NOT NULL,excerpt TEXT NOT NULL,discovered TEXT NOT NULL,
+ state TEXT NOT NULL,source_id TEXT REFERENCES sources(id),review_note TEXT NOT NULL,revision TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS collection_runs(id TEXT PRIMARY KEY,monitor_id TEXT NOT NULL REFERENCES monitors(id),
+ created TEXT NOT NULL,status TEXT NOT NULL,discovered INTEGER NOT NULL,detail TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS grounded_answers(id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES agent_runs(id),created TEXT NOT NULL,model TEXT NOT NULL,result TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,task_id TEXT REFERENCES tasks(id),created TEXT NOT NULL,
+ kind TEXT NOT NULL,manual_minutes REAL,agent_minutes REAL,quality TEXT NOT NULL,note TEXT NOT NULL);
 """
 class Store:
-    def __init__(self,home:Path,seed=True):
+    def __init__(self,home:Path,seed=True,backup_dir=None):
         self.home=Path(home).expanduser().resolve()
         self.home.mkdir(parents=True,exist_ok=True,mode=0o700)
-        self.backups=self.home/'backups';self.backups.mkdir(exist_ok=True,mode=0o700)
+        self.backups=Path(backup_dir).expanduser().resolve() if backup_dir else self.home/'backups';self.backups.mkdir(parents=True,exist_ok=True,mode=0o700)
         self.path=self.home/'research.sqlite3'
         self.lock=threading.RLock();self.backup_warning=None
         with self.lock,closing(self.connect()) as c:
             version=c.execute('PRAGMA user_version').fetchone()[0]
-            if version not in (0,1,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
-            if version==1:self.backup('before-migration')
+            if version not in (0,1,2,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
+            if version in (1,2):self.backup('before-migration')
             self._migrate(c)
             c.execute("INSERT OR IGNORE INTO meta VALUES('workspace_epoch',?)",(uid(),))
             if seed:self._seed(c)
@@ -98,7 +108,7 @@ class Store:
     def check_epoch(self,c,epoch):
         if epoch!=self._epoch(c):raise Conflict('Workspace changed after restore; reload before writing')
     def info(self):
-        with self.db() as c:return {'epoch':self._epoch(c),'schema':SCHEMA,'path':str(self.path),'source_count':c.execute('SELECT COUNT(*) FROM sources').fetchone()[0],'backup_warning':self.backup_warning}
+        with self.db() as c:return {'epoch':self._epoch(c),'schema':SCHEMA,'path':str(self.path),'source_count':c.execute('SELECT COUNT(*) FROM sources').fetchone()[0],'backup_warning':self.backup_warning,'backup_path':str(self.backups)}
     def _task(self,c,tid):
         r=c.execute('SELECT * FROM tasks WHERE id=?',(tid,)).fetchone()
         if not r:raise Missing('Task not found')
@@ -161,6 +171,22 @@ class Store:
         self.daily_backup();return out
     def library(self):
         with self.db() as c:return [dict(x) for x in c.execute('SELECT * FROM sources ORDER BY published DESC,id')]
+    def search_sources(self,keywords,start='',end='',knowledge=False):
+        with self.db() as c:
+            cols=('id','title','company','product_scope','fact','evidence','boundary') if knowledge else ('id','title','company','product_scope')
+            cond=[];params=[]
+            if start:cond.append('published>=?');params.append(start)
+            if end:cond.append('published<=?');params.append(end)
+            if keywords:
+                hay="lower("+"||' '||".join(cols)+")"
+                cond.append('('+' OR '.join(f'instr({hay},?)>0' for _ in keywords)+')');params.extend(keywords)
+            where=' WHERE '+' AND '.join(cond) if cond else ''
+            # count matches before limiting output; parameters cannot alter SQL.
+            count=c.execute('SELECT COUNT(*) FROM sources'+where,params).fetchone()[0]
+            rows=[dict(r) for r in c.execute('SELECT * FROM sources'+where+' ORDER BY published DESC,id DESC LIMIT 50',params)]
+            if knowledge and keywords:
+                rows.sort(key=lambda r:(sum(k in ' '.join(str(r[x]) for x in cols).lower() for k in keywords),r['published'],r['id']),reverse=True)
+            return count,rows
     def activity(self,tid):
         with self.db() as c:
             self._task(c,tid)
@@ -217,14 +243,15 @@ class Store:
         with closing(self.connect(p,readonly=True)) as c:
             if c.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity check failed')
             version=c.execute('PRAGMA user_version').fetchone()[0]
-            if version not in (1,SCHEMA):raise ValueError('Incompatible schema')
+            if version not in (1,2,SCHEMA):raise ValueError('Incompatible schema')
             tables={x[0] for x in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not {'tasks','task_versions','sources','task_sources','activity','meta'}<=tables:raise ValueError('Required tables missing')
-            if version==SCHEMA and not {'agent_runs','agent_steps'}<=tables:raise ValueError('Agent tables missing')
+            if version>=2 and not {'agent_runs','agent_steps'}<=tables:raise ValueError('Agent tables missing')
+            if version>=3 and not {'monitors','candidates','collection_runs','feedback','grounded_answers'}<=tables:raise ValueError('Research automation tables missing')
             if c.execute('PRAGMA foreign_key_check').fetchone():raise ValueError('Foreign-key check failed')
             return version
     def backup(self,reason='manual'):
-        if reason not in {'manual','daily','before-restore','before-migration'}:raise ValueError('Invalid backup reason')
+        if reason not in {'manual','daily','checkpoint','before-restore','before-migration'}:raise ValueError('Invalid backup reason')
         with self.lock:
             key=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+reason+'-'+uid()[:8]
             final=self.backups/(key+'.sqlite3');tmp=self.backups/(key+'.partial');meta=self.backups/(key+'.json')
@@ -232,7 +259,7 @@ class Store:
                 with closing(self.connect()) as live,closing(self.connect(tmp)) as target:live.backup(target)
                 version=self._valid_db(tmp)
                 if os.name=='posix':os.chmod(tmp,0o600)
-                info={'id':key,'created':now(),'reason':reason,'schema':version,'sha256':digest(tmp),'bytes':tmp.stat().st_size}
+                info={'id':key,'created':now(),'reason':reason,'schema':version,'sha256':digest(tmp),'bytes':tmp.stat().st_size,'source_mtime_ns':self.path.stat().st_mtime_ns}
                 os.replace(tmp,final)
                 mp=meta.with_suffix('.json.partial');mp.write_text(json.dumps(info,indent=2),encoding='utf-8');os.replace(mp,meta)
                 return info
@@ -249,15 +276,20 @@ class Store:
             return sorted(items,key=lambda x:x['created'],reverse=True)
     def daily_backup(self):
         with self.lock:
-            if not any(x.get('reason')=='daily' and x.get('created','')[:10]==now()[:10] for x in self.backups_list()):
+            items=self.backups_list(); today=now()[:10]
+            daily=not any(x.get('reason')=='daily' and x.get('created','')[:10]==today for x in items)
+            last=max((x.get('created','') for x in items),default='')
+            changed=not items or items[0].get('source_mtime_ns')!=self.path.stat().st_mtime_ns
+            due=changed and (not last or (datetime.now(timezone.utc)-datetime.fromisoformat(last)).total_seconds()>=1800)
+            if daily or due:
                 try:
-                    result=self.backup('daily');self.backup_warning=None;return result
+                    result=self.backup('daily' if daily else 'checkpoint');self.backup_warning=None;return result
                 except (OSError,sqlite3.Error,ValueError) as exc:
                     self.backup_warning='Automatic backup failed: '+type(exc).__name__+'; use manual backup after checking storage'
                     return None
     def restore_backup(self,key,confirm,epoch):
         if confirm!='RESTORE':raise ValueError('Explicit RESTORE confirmation required')
-        if not re.fullmatch(r'[0-9]{8}T[0-9]{6}-(?:manual|daily|before-restore|before-migration)-[a-f0-9]{8}',key):raise ValueError('Invalid backup ID')
+        if not re.fullmatch(r'[0-9]{8}T[0-9]{6}-(?:manual|daily|checkpoint|before-restore|before-migration)-[a-f0-9]{8}',key):raise ValueError('Invalid backup ID')
         with self.lock:
             with self.db() as c:self.check_epoch(c,epoch)
             p=self.backups/(key+'.sqlite3');m=self.backups/(key+'.json')
@@ -270,7 +302,7 @@ class Store:
             # Single process: all store reads/writes are serialized by the RLock.
             with closing(self.connect(p,readonly=True)) as source,closing(self.connect()) as target:source.backup(target)
             self._valid_db(self.path)
-            if version==1:
+            if version<SCHEMA:
                 with closing(self.connect()) as c:self._migrate(c)
             with self.db(True) as c:
                 c.execute("UPDATE meta SET value=? WHERE key='workspace_epoch'",(uid(),))

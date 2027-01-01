@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install local workspace dependencies
+        run: python -m pip install -r requirements-workbench.txt
       - name: Rebuild offline workbench and V3 evidence replay
         run: |
           python3 src/intelligence.py
@@ -15,6 +20,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -v
           node tests/dashboard_logic.cjs
+          node --check workbench/static/app.js
       - name: Verify committed replay outputs
         run: |
           git diff --exit-code -- docs/index.html docs/evidence_review.html outputs/public_claim_replay.csv outputs/public_claim_metrics.json outputs/review_queue_v3.csv

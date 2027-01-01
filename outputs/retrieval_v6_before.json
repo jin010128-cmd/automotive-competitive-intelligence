@@ -1,0 +1,500 @@
+{
+  "summary": {
+    "hit": 59,
+    "missed": 2,
+    "extra": 33,
+    "exact": 9
+  },
+  "questions": [
+    {
+      "space": "auto",
+      "question": "哪些竞品已经量产了",
+      "expected": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "actual": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "hit": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "对比德赛西威、博世、亿咖通、现代摩比斯、高通、法雷奥",
+      "expected": [
+        "v2/E01",
+        "v2/E02",
+        "v2/E03",
+        "v2/E04",
+        "v2/E05",
+        "v2/E06",
+        "v2/E07",
+        "v2/E08",
+        "v3/P01",
+        "v3/P02",
+        "v3/P04",
+        "v3/P05",
+        "v3/P06",
+        "v3/P07",
+        "v3/P08",
+        "v3/P09",
+        "v3/P10",
+        "v3/P11",
+        "v3/P12",
+        "v3/P13",
+        "v3/P14",
+        "v3/P15",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18",
+        "v3/P19"
+      ],
+      "actual": [
+        "v2/E01",
+        "v2/E02",
+        "v2/E03",
+        "v2/E04",
+        "v2/E06",
+        "v2/E07",
+        "v2/E08",
+        "v3/P01",
+        "v3/P02",
+        "v3/P04",
+        "v3/P05",
+        "v3/P06",
+        "v3/P07",
+        "v3/P08",
+        "v3/P09",
+        "v3/P10",
+        "v3/P11",
+        "v3/P12",
+        "v3/P13",
+        "v3/P14",
+        "v3/P15",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18",
+        "v3/P19"
+      ],
+      "hit": [
+        "v2/E01",
+        "v2/E02",
+        "v2/E03",
+        "v2/E04",
+        "v2/E06",
+        "v2/E07",
+        "v2/E08",
+        "v3/P01",
+        "v3/P02",
+        "v3/P04",
+        "v3/P05",
+        "v3/P06",
+        "v3/P07",
+        "v3/P08",
+        "v3/P09",
+        "v3/P10",
+        "v3/P11",
+        "v3/P12",
+        "v3/P13",
+        "v3/P14",
+        "v3/P15",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18",
+        "v3/P19"
+      ],
+      "missed": [
+        "v2/E05"
+      ],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "博世有哪些产品进展",
+      "expected": [
+        "v2/E02",
+        "v3/P12",
+        "v3/P13"
+      ],
+      "actual": [
+        "v2/E02",
+        "v3/P12",
+        "v3/P13"
+      ],
+      "hit": [
+        "v2/E02",
+        "v3/P12",
+        "v3/P13"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "法雷奥有什么进展",
+      "expected": [
+        "v2/E05"
+      ],
+      "actual": [
+        "v2/E05"
+      ],
+      "hit": [
+        "v2/E05"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "德赛西威已经量产的产品",
+      "expected": [
+        "v2/E08"
+      ],
+      "actual": [
+        "v2/E06",
+        "v2/E08",
+        "v3/P04",
+        "v3/P05",
+        "v3/P07",
+        "v3/P15"
+      ],
+      "hit": [
+        "v2/E08"
+      ],
+      "missed": [],
+      "extra": [
+        "v2/E06",
+        "v3/P04",
+        "v3/P05",
+        "v3/P07",
+        "v3/P15"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "高通已经量产的产品",
+      "expected": [
+        "v2/E07"
+      ],
+      "actual": [
+        "v2/E01",
+        "v2/E07",
+        "v3/P09",
+        "v3/P10",
+        "v3/P11",
+        "v3/P12",
+        "v3/P14"
+      ],
+      "hit": [
+        "v2/E07"
+      ],
+      "missed": [],
+      "extra": [
+        "v2/E01",
+        "v3/P09",
+        "v3/P10",
+        "v3/P11",
+        "v3/P12",
+        "v3/P14"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "现代摩比斯的进展",
+      "expected": [
+        "v2/E03",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18"
+      ],
+      "actual": [
+        "v2/E03",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18"
+      ],
+      "hit": [
+        "v2/E03",
+        "v3/P16",
+        "v3/P17",
+        "v3/P18"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "采埃孚有哪些研究资料",
+      "expected": [
+        "v2/E10",
+        "v2/E12",
+        "v3/P03"
+      ],
+      "actual": [
+        "v2/E10",
+        "v2/E11",
+        "v2/E12",
+        "v3/P03"
+      ],
+      "hit": [
+        "v2/E10",
+        "v2/E12",
+        "v3/P03"
+      ],
+      "missed": [],
+      "extra": [
+        "v2/E11"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "哈曼有哪些产品进展",
+      "expected": [
+        "v2/E11",
+        "v3/P14"
+      ],
+      "actual": [
+        "v2/E11",
+        "v3/P14"
+      ],
+      "hit": [
+        "v2/E11",
+        "v3/P14"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "大陆集团有哪些产品",
+      "expected": [
+        "v2/E09"
+      ],
+      "actual": [
+        "v2/E09"
+      ],
+      "hit": [
+        "v2/E09"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "auto",
+      "question": "中国大陆市场表现怎么样",
+      "expected": [],
+      "actual": [
+        "v2/E09"
+      ],
+      "hit": [],
+      "missed": [],
+      "extra": [
+        "v2/E09"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "driving 市场表现如何",
+      "expected": [],
+      "actual": [
+        "v2/E02",
+        "v2/E05",
+        "v2/E09",
+        "v3/P01",
+        "v3/P02",
+        "v3/P06",
+        "v3/P11",
+        "v3/P12",
+        "v3/P13",
+        "v3/P14",
+        "v3/P16",
+        "v3/P17",
+        "v3/P19"
+      ],
+      "hit": [],
+      "missed": [],
+      "extra": [
+        "v2/E02",
+        "v2/E05",
+        "v2/E09",
+        "v3/P01",
+        "v3/P02",
+        "v3/P06",
+        "v3/P11",
+        "v3/P12",
+        "v3/P13",
+        "v3/P14",
+        "v3/P16",
+        "v3/P17",
+        "v3/P19"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "本月固态电池的供应链怎么样",
+      "expected": [],
+      "actual": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "hit": [],
+      "missed": [],
+      "extra": [
+        "v2/E07",
+        "v2/E08"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "当前任务已关联证据",
+      "expected": [
+        "v2/E07"
+      ],
+      "actual": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "hit": [
+        "v2/E07"
+      ],
+      "missed": [],
+      "extra": [
+        "v2/E08"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "德赛西威与博世对比",
+      "expected": [
+        "v2/E02",
+        "v2/E06",
+        "v3/P04",
+        "v3/P05",
+        "v3/P07",
+        "v3/P12",
+        "v3/P13",
+        "v3/P15"
+      ],
+      "actual": [
+        "v2/E02",
+        "v2/E06",
+        "v2/E08",
+        "v3/P04",
+        "v3/P05",
+        "v3/P07",
+        "v3/P12",
+        "v3/P13",
+        "v3/P15"
+      ],
+      "hit": [
+        "v2/E02",
+        "v2/E06",
+        "v3/P04",
+        "v3/P05",
+        "v3/P07",
+        "v3/P12",
+        "v3/P13",
+        "v3/P15"
+      ],
+      "missed": [],
+      "extra": [
+        "v2/E08"
+      ]
+    },
+    {
+      "space": "auto",
+      "question": "哪些已披露订单",
+      "expected": [
+        "v2/E06"
+      ],
+      "actual": [
+        "v2/E07",
+        "v2/E08"
+      ],
+      "hit": [],
+      "missed": [
+        "v2/E06"
+      ],
+      "extra": [
+        "v2/E07",
+        "v2/E08"
+      ]
+    },
+    {
+      "space": "semi",
+      "question": "Intel 的产品有哪些相关资料",
+      "expected": [
+        "semi/S01"
+      ],
+      "actual": [
+        "semi/S01"
+      ],
+      "hit": [
+        "semi/S01"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "semi",
+      "question": "东京电子的进展",
+      "expected": [],
+      "actual": [
+        "semi/S01"
+      ],
+      "hit": [],
+      "missed": [],
+      "extra": [
+        "semi/S01"
+      ]
+    },
+    {
+      "space": "semi",
+      "question": "ASML 的进展",
+      "expected": [
+        "semi/S01"
+      ],
+      "actual": [
+        "semi/S01"
+      ],
+      "hit": [
+        "semi/S01"
+      ],
+      "missed": [],
+      "extra": []
+    },
+    {
+      "space": "semi",
+      "question": "泛林集团与应用材料对比",
+      "expected": [
+        "semi/S02",
+        "semi/S03",
+        "semi/S04",
+        "semi/S05",
+        "semi/S06"
+      ],
+      "actual": [
+        "semi/S02",
+        "semi/S03",
+        "semi/S04",
+        "semi/S05",
+        "semi/S06"
+      ],
+      "hit": [
+        "semi/S02",
+        "semi/S03",
+        "semi/S04",
+        "semi/S05",
+        "semi/S06"
+      ],
+      "missed": [],
+      "extra": []
+    }
+  ]
+}

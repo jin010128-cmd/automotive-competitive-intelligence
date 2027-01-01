@@ -1,0 +1,73 @@
+test_01_stage (test_retrieval_regression.RetrievalRegression.test_01_stage) ... FAIL
+test_02_unknown_and_no_match (test_retrieval_regression.RetrievalRegression.test_02_unknown_and_no_match) ... ERROR
+test_03_word_boundary (test_retrieval_regression.RetrievalRegression.test_03_word_boundary) ... FAIL
+test_04_continental (test_retrieval_regression.RetrievalRegression.test_04_continental) ... FAIL
+test_05_company_groups (test_retrieval_regression.RetrievalRegression.test_05_company_groups) ... FAIL
+test_06_rejected (test_retrieval_regression.RetrievalRegression.test_06_rejected) ... FAIL
+test_07_stage_history (test_retrieval_regression.RetrievalRegression.test_07_stage_history) ... ERROR
+
+======================================================================
+ERROR: test_02_unknown_and_no_match (test_retrieval_regression.RetrievalRegression.test_02_unknown_and_no_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 20, in test_02_unknown_and_no_match
+    r,p=self.ask('请告诉我今天吃什么');self.assertEqual(r['reason'],'unrecognized');self.assertEqual(r['rows'],[]);self.assertIn('德赛',p)
+                                                        ~^^^^^^^^^^
+KeyError: 'reason'
+
+======================================================================
+ERROR: test_07_stage_history (test_retrieval_regression.RetrievalRegression.test_07_stage_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 39, in test_07_stage_history
+    with self.assertRaises(ValueError):self.s.update_stage(sid,'技术发布','','测试',0,self.e)
+                                       ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Store' object has no attribute 'update_stage'. Did you mean: 'update_task'?
+
+======================================================================
+FAIL: test_01_stage (test_retrieval_regression.RetrievalRegression.test_01_stage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 17, in test_01_stage
+    self.assertEqual({x['id'] for x in r['rows']},{'v2/E07','v2/E08'})
+AssertionError: Items in the second set but not the first:
+'v2/E08'
+'v2/E07'
+
+======================================================================
+FAIL: test_03_word_boundary (test_retrieval_regression.RetrievalRegression.test_03_word_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 23, in test_03_word_boundary
+    self.assertNotIn('tel',expand_keywords('Intel 的产品',[],SEMI_ALIASES))
+AssertionError: 'tel' unexpectedly found in ['tokyo electron', '东京电子', 'tel']
+
+======================================================================
+FAIL: test_04_continental (test_retrieval_regression.RetrievalRegression.test_04_continental)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 26, in test_04_continental
+    self.assertNotIn('continental',expand_keywords('中国大陆市场',[]))
+AssertionError: 'continental' unexpectedly found in ['continental', '大陆集团']
+
+======================================================================
+FAIL: test_05_company_groups (test_retrieval_regression.RetrievalRegression.test_05_company_groups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 30, in test_05_company_groups
+    self.assertIn('v2/E05',{x['id'] for x in r['rows']})
+AssertionError: 'v2/E05' not found in {'v2/E07', 'v2/E03', 'v3/P13', 'v3/P02', 'v2/E08', 'v3/P07', 'v3/P08', 'v3/P12', 'v3/P10', 'v3/P05', 'v3/P09', 'v3/P01', 'v3/P17', 'v2/E06', 'v3/P19', 'v3/P18', 'v3/P04', 'v2/E01', 'v3/P16', 'v3/P11', 'v2/E02', 'v2/E04', 'v3/P06', 'v3/P15', 'v3/P14'}
+
+======================================================================
+FAIL: test_06_rejected (test_retrieval_regression.RetrievalRegression.test_06_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_retrieval_regression.py", line 36, in test_06_rejected
+    r,_=self.ask(q);self.assertNotIn('v2/E08',{x['id'] for x in r['rows']})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'v2/E08' unexpectedly found in {'v2/E11', 'v2/E07', 'v2/E03', 'v3/P13', 'v3/P02', 'v2/E10', 'v2/E08', 'v3/P07', 'v3/P08', 'v3/P03', 'v2/E12', 'v3/P12', 'v3/P10', 'v3/P05', 'v3/P09', 'v3/P01', 'v2/E06', 'v3/P17', 'v3/P19', 'v2/E09', 'v3/P18', 'v3/P04', 'v2/E01', 'v3/P16', 'v3/P11', 'v2/E02', 'v2/E04', 'v2/E05', 'v3/P06', 'v3/P15', 'v3/P14'}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.130s
+
+FAILED (failures=5, errors=2)

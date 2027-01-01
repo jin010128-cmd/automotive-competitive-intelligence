@@ -15,6 +15,14 @@ const {spawn}=require('node:child_process'), fs=require('node:fs'), os=require('
   await page.locator('nav button[data-view=feedback]').click();await page.locator('#feedbackForm textarea[name=note]').fill('Synthetic browser smoke test');await page.locator('#feedbackForm button[type=submit]').click();await page.getByText('反馈已记录。',{exact:true}).waitFor();
   await page.locator('nav button[data-view=backups]').click();await page.getByText('最近成功备份：',{exact:false}).waitFor();await page.locator('#backup').click();await page.getByText('已创建校验快照：',{exact:false}).waitFor();
   await page.locator('#spacesLink').click();await page.getByRole('heading',{name:'半导体设备研究测试',exact:true}).waitFor();
+  await page.locator('select[name=preset]').selectOption('edrive');await page.locator('input[name=name]').fill('电驱动测试空间');await page.getByRole('button',{name:'创建并打开'}).click();await page.locator('#connection').filter({hasText:'28 条证据'}).waitFor();
+  await page.locator('nav button[data-view=library]').click();await page.locator('#installRows .installCheck').first().waitFor();
+  await page.locator('#sourceSearch').fill('海豚车型八合一');await page.locator('#sourceList').getByRole('button',{name:'核实并更新阶段'}).click();
+  await page.locator('#stageForm select[name=stage]').selectOption('待核查');await page.locator('#stageForm textarea[name=reason]').fill('浏览器测试');await page.locator('#stageForm textarea[name=quote]').fill('测试短摘录');await page.locator('#stageForm button[type=submit]').click();
+  await page.locator('#stageHistory').getByText('理由：浏览器测试').waitFor();
+  page.once('dialog',d=>d.accept());await page.locator('#stageUndo').click();await page.locator('#stageHistory').getByText('理由：撤回核实记录', {exact:false}).waitFor();
+  await page.locator('#stageDialog .closeDialog').click();
+  const dl=await Promise.all([page.waitForEvent('download'),page.locator('#libraryXlsx').click()]);if(!dl[0].suggestedFilename().endsWith('.xlsx'))throw Error('XLSX download missing');
   if(errs.length)throw Error(errs.join('; '));console.log('Browser smoke completed');
  }finally{if(browser)await browser.close();server.kill();await new Promise(r=>setTimeout(r,300));fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

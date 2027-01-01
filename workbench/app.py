@@ -11,6 +11,7 @@ from .profiles import profile, update_profile
 from .collection import Collector
 from .grounding import packet,request_answer,validate_answer
 from .word import word_bytes
+from .excel import evidence_excel, installations_excel
 
 HERE=Path(__file__).resolve().parent
 def default_home():
@@ -78,6 +79,28 @@ def create_app(store=None,test=False,collector=None):
     def library():return s.library()
     @app.post('/api/sources')
     def add_source(data:dict,request:Request):return {'id':s.add_source(data,epoch(request))}
+    @app.get('/api/source-stage/history')
+    def history_stage(source_id:str):return s.stage_history(source_id)
+    @app.put('/api/source-stage')
+    def update_stage(data:dict,request:Request):return s.update_stage(data.get('source_id'),data.get('stage'),data.get('reason'),data.get('quote'),data.get('revision'),epoch(request))
+    @app.post('/api/source-stage/undo')
+    def undo_stage(data:dict,request:Request):return s.undo_stage(data.get('source_id'),data.get('revision'),epoch(request))
+    @app.put('/api/source-relationship')
+    def relationship(data:dict,request:Request):return s.set_relationship(data.get('source_id'),data,epoch(request))
+    @app.get('/api/installations')
+    def installations():return s.installations()
+    @app.post('/api/installations')
+    def add_installation(data:dict,request:Request):return s.add_installation(data,epoch(request))
+    @app.post('/api/installations/compare')
+    def compare_installations(data:dict,request:Request):return s.compare_installations(data.get('ids'))
+    def excel_response(data,name):
+        return Response(data,media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':f'attachment; filename="{name}.xlsx"'})
+    @app.get('/api/sources/export.xlsx')
+    def export_library_excel():return excel_response(evidence_excel(s),'evidence')
+    @app.get('/api/installations/export.xlsx')
+    def export_installations_excel():return excel_response(installations_excel(s),'installations')
+    @app.get('/api/tasks/{tid}/export.xlsx')
+    def export_task_excel(tid:str):return excel_response(evidence_excel(s,tid),'task-evidence')
     @app.get('/api/tasks/{tid}/sources')
     def links(tid:str):return s.links(tid)
     @app.post('/api/tasks/{tid}/sources')

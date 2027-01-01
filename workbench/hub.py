@@ -60,6 +60,14 @@ class Hub:
                 with s.db(True) as c:
                     for r in json.loads((ROOT/'data/semiconductor_public_examples.json').read_text(encoding='utf-8')):
                         c.execute('INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?)',(r['id'],'Public publisher example',r['title'],r['company'],r['scope'],r['date'],r['url'],r['stage'],r['evidence'],r['fact'],r['boundary']))
+            if data.get('preset')=='edrive' and data.get('examples') is True:
+                with s.db(True) as c:
+                    for r in json.loads((ROOT/'data/edrive_public_sources.json').read_text(encoding='utf-8')):
+                        c.execute('INSERT INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?)',(r['id'],'Public source / curated',r['title'],r['company'],r['scope'],r['date'],r['url'],r['stage'],r['evidence'],r['fact'],r['boundary']))
+                        c.execute('INSERT INTO source_relationships VALUES(?,?,?,?)',(r['id'],r['relationship'],r['relationship_reason'],r['relationship_url']))
+                    for r in json.loads((ROOT/'data/edrive_installations.json').read_text(encoding='utf-8')):
+                        columns=list(r)
+                        c.execute('INSERT INTO installations('+','.join(columns)+') VALUES('+','.join('?' for _ in columns)+')',list(r.values()))
             s.backup('checkpoint')
             self.apps[key]=(s,col,create_app(s,test=self.test,collector=col))
             return {'id':key,'url':'/w/'+key+'/'}

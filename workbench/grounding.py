@@ -5,7 +5,7 @@ from .store import text
 from .agent import NoRedirect,configured
 def packet(selection):
     return [{'id':r['id'],'title':r['title'],'company':r['company'],'date':r['published'],'stage':r['stage'],
-        'excerpt':r.get('evidence','')[:500],'boundary':r['boundary'][:500]} for r in selection['rows'][:12] if r.get('evidence')]
+        'excerpt':(r.get('verified_quote') or r.get('evidence',''))[:500],'boundary':r['boundary'][:500]} for r in selection['rows'][:12] if r.get('verified_quote') or r.get('evidence')]
 def validate_answer(data,rows):
     if not isinstance(data,dict) or set(data)!={'claims','unknowns'}:raise ValueError('Invalid response structure')
     claims=data['claims'];unknowns=data['unknowns']

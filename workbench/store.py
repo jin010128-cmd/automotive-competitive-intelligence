@@ -7,9 +7,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
-SCHEMA=3
+SCHEMA=4
 STATUSES={'draft','in_progress','review','done'}
 DISPOSITIONS={'pending','monitor','request_evidence','reject'}
+RELATIONSHIPS=('待核实','竞品','股东/关联方','客户','供应商','车企自供')
+SCOPE_FIELDS=('period_start','period_end','product_scope','vehicle_scope','geography','basis','unit','series')
 class Conflict(Exception): pass
 class Missing(Exception): pass
 def now(): return datetime.now(timezone.utc).isoformat(timespec='seconds')
@@ -57,6 +59,12 @@ CREATE TABLE IF NOT EXISTS collection_runs(id TEXT PRIMARY KEY,monitor_id TEXT N
 CREATE TABLE IF NOT EXISTS grounded_answers(id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES agent_runs(id),created TEXT NOT NULL,model TEXT NOT NULL,result TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,task_id TEXT REFERENCES tasks(id),created TEXT NOT NULL,
  kind TEXT NOT NULL,manual_minutes REAL,agent_minutes REAL,quality TEXT NOT NULL,note TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stage_history(id INTEGER PRIMARY KEY AUTOINCREMENT,source_id TEXT NOT NULL REFERENCES sources(id),
+ old_stage TEXT NOT NULL,new_stage TEXT NOT NULL,reason TEXT NOT NULL,quote TEXT NOT NULL,previous_quote TEXT NOT NULL,operation TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS source_relationships(source_id TEXT PRIMARY KEY REFERENCES sources(id),relationship TEXT NOT NULL,reason TEXT NOT NULL,url TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS installations(id TEXT PRIMARY KEY,company TEXT NOT NULL,period_start TEXT NOT NULL,period_end TEXT NOT NULL,
+ product_scope TEXT NOT NULL,vehicle_scope TEXT NOT NULL,geography TEXT NOT NULL,basis TEXT NOT NULL,unit TEXT NOT NULL,series TEXT NOT NULL,
+ quantity INTEGER NOT NULL CHECK(quantity>=0),share REAL NOT NULL CHECK(share>=0 AND share<=100),source_url TEXT NOT NULL,published TEXT NOT NULL,boundary TEXT NOT NULL);
 """
 class Store:
     def __init__(self,home:Path,seed=True,backup_dir=None):
@@ -67,8 +75,8 @@ class Store:
         self.lock=threading.RLock();self.backup_warning=None
         with self.lock,closing(self.connect()) as c:
             version=c.execute('PRAGMA user_version').fetchone()[0]
-            if version not in (0,1,2,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
-            if version in (1,2):self.backup('before-migration')
+            if version not in (0,1,2,3,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
+            if version in (1,2,3):self.backup('before-migration')
             self._migrate(c)
             c.execute("INSERT OR IGNORE INTO meta VALUES('workspace_epoch',?)",(uid(),))
             if seed:self._seed(c)
@@ -104,6 +112,7 @@ class Store:
         for e in json.loads((ROOT/'data/public_claims_v3.json').read_text(encoding='utf-8')):
             c.execute('INSERT OR IGNORE INTO sources VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                 ('v3/'+e['id'],'V3 candidate',e['target'],e['company'],e['scope'],e['date'],e['url'],'待核查',' | '.join(e['fragments']),e['fact'],e['boundary']))
+        c.execute("""INSERT OR IGNORE INTO source_relationships SELECT id,'股东/关联方','中国汽车工程学会会员资料：联合汽车电子为中联汽车电子与德国罗伯特·博世的合资企业；仅指股权关系，不推断具体业务。','https://www.sae-china.org/omember/info.php?id=105' FROM sources WHERE company='Bosch'""")
     def _epoch(self,c):return c.execute("SELECT value FROM meta WHERE key='workspace_epoch'").fetchone()[0]
     def check_epoch(self,c,epoch):
         if epoch!=self._epoch(c):raise Conflict('Workspace changed after restore; reload before writing')
@@ -170,23 +179,83 @@ class Store:
             out=self._record(c,tid,f'restore version {version}')
         self.daily_backup();return out
     def library(self):
-        with self.db() as c:return [dict(x) for x in c.execute('SELECT * FROM sources ORDER BY published DESC,id')]
+        with self.db() as c:return [dict(x) for x in c.execute("""
+          SELECT s.*,COALESCE(r.relationship,'待核实') relationship,COALESCE(r.reason,'') relationship_reason,
+          COALESCE(r.url,'') relationship_url,COALESCE((SELECT h.quote FROM stage_history h WHERE h.source_id=s.id ORDER BY h.id DESC LIMIT 1),s.evidence) verified_quote,COALESCE((SELECT MAX(h.id) FROM stage_history h WHERE h.source_id=s.id),0) stage_revision
+          FROM sources s LEFT JOIN source_relationships r ON r.source_id=s.id ORDER BY published DESC,id""")]
     def search_sources(self,keywords,start='',end='',knowledge=False):
+        from .matching import matches
+        cols=('id','title','company','product_scope','fact','evidence','boundary') if knowledge else ('id','title','company','product_scope')
+        rows=[r for r in self.library() if (not start or r['published']>=start) and (not end or r['published']<=end)
+              and (not keywords or any(matches(k,r[col]) for k in keywords for col in cols))]
+        return len(rows),rows[:50]
+    def stage_history(self,sid):
         with self.db() as c:
-            cols=('id','title','company','product_scope','fact','evidence','boundary') if knowledge else ('id','title','company','product_scope')
-            cond=[];params=[]
-            if start:cond.append('published>=?');params.append(start)
-            if end:cond.append('published<=?');params.append(end)
-            if keywords:
-                hay="lower("+"||' '||".join(cols)+")"
-                cond.append('('+' OR '.join(f'instr({hay},?)>0' for _ in keywords)+')');params.extend(keywords)
-            where=' WHERE '+' AND '.join(cond) if cond else ''
-            # count matches before limiting output; parameters cannot alter SQL.
-            count=c.execute('SELECT COUNT(*) FROM sources'+where,params).fetchone()[0]
-            rows=[dict(r) for r in c.execute('SELECT * FROM sources'+where+' ORDER BY published DESC,id DESC LIMIT 50',params)]
-            if knowledge and keywords:
-                rows.sort(key=lambda r:(sum(k in ' '.join(str(r[x]) for x in cols).lower() for k in keywords),r['published'],r['id']),reverse=True)
-            return count,rows
+            if not c.execute('SELECT 1 FROM sources WHERE id=?',(sid,)).fetchone():raise Missing('Source not found')
+            return [dict(x) for x in c.execute('SELECT * FROM stage_history WHERE source_id=? ORDER BY id DESC',(sid,))]
+    def update_stage(self,sid,stage,reason,quote,revision,epoch):
+        from .profiles import profile
+        reason=text(reason,2000,'核实理由',True);quote=text(quote,500,'核实原文',True)
+        if stage not in set(profile(self)['stages'])|{'实际装车/量产'}:raise ValueError('阶段必须选自当前行业配置')
+        with self.db(True) as c:
+            self.check_epoch(c,epoch)
+            row=c.execute('SELECT stage,evidence FROM sources WHERE id=?',(sid,)).fetchone()
+            if not row:raise Missing('Source not found')
+            latest=c.execute('SELECT COALESCE(MAX(id),0) FROM stage_history WHERE source_id=?',(sid,)).fetchone()[0]
+            if type(revision) is not int or latest!=revision:raise Conflict('阶段已改变，刷新后重试')
+            prev=c.execute('SELECT quote FROM stage_history WHERE source_id=? ORDER BY id DESC LIMIT 1',(sid,)).fetchone()
+            c.execute('INSERT INTO stage_history(source_id,old_stage,new_stage,reason,quote,previous_quote,operation,created) VALUES(?,?,?,?,?,?,?,?)',(sid,row['stage'],stage,reason,quote,prev['quote'] if prev else row['evidence'],'核实',now()))
+            c.execute('UPDATE sources SET stage=? WHERE id=?',(stage,sid))
+            self._log(c,None,'verify_stage',sid)
+        self.daily_backup();return next(r for r in self.library() if r['id']==sid)
+    def undo_stage(self,sid,revision,epoch):
+        with self.db(True) as c:
+            self.check_epoch(c,epoch)
+            latest=c.execute('SELECT * FROM stage_history WHERE source_id=? ORDER BY id DESC LIMIT 1',(sid,)).fetchone()
+            if not latest or latest['id']!=revision:raise Conflict('阶段已改变或没有可撤回记录')
+            if latest['operation']=='撤回':raise Conflict('最近一次已撤回；重新核实才能再次修改')
+            c.execute('INSERT INTO stage_history(source_id,old_stage,new_stage,reason,quote,previous_quote,operation,created) VALUES(?,?,?,?,?,?,?,?)',(sid,latest['new_stage'],latest['old_stage'],'撤回核实记录 #'+str(latest['id']),latest['previous_quote'],latest['quote'],'撤回',now()))
+            c.execute('UPDATE sources SET stage=? WHERE id=?',(latest['old_stage'],sid));self._log(c,None,'undo_stage',sid)
+        self.daily_backup();return next(r for r in self.library() if r['id']==sid)
+    def set_relationship(self,sid,data,epoch):
+        rel=data.get('relationship')
+        if rel not in RELATIONSHIPS:raise ValueError('未知关系类别')
+        reason=text(data.get('reason',''),2000,'关系依据',rel!='待核实');url=text(data.get('url',''),2000,'关系来源',rel!='待核实')
+        if url:
+            u=urlsplit(url)
+            if u.scheme!='https' or not u.hostname or u.username or u.password:raise ValueError('需要公开HTTPS来源')
+        with self.db(True) as c:
+            self.check_epoch(c,epoch)
+            if not c.execute('SELECT 1 FROM sources WHERE id=?',(sid,)).fetchone():raise Missing('Source not found')
+            c.execute('INSERT OR REPLACE INTO source_relationships VALUES(?,?,?,?)',(sid,rel,reason,url))
+            self._log(c,None,'relationship',sid)
+        self.daily_backup();return next(r for r in self.library() if r['id']==sid)
+    def installations(self):
+        with self.db() as c:return [dict(r) for r in c.execute('SELECT * FROM installations ORDER BY period_end DESC,series,product_scope,company')]
+    def add_installation(self,data,epoch):
+        fields=('company',*SCOPE_FIELDS,'source_url','published','boundary')
+        vals={k:text(data.get(k,''),2000,k,True) for k in fields}
+        for k in ('period_start','period_end','published'):
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',vals[k]):raise ValueError('日期需要 YYYY-MM-DD')
+            datetime.strptime(vals[k],'%Y-%m-%d')
+        if vals['period_start']>vals['period_end']:raise ValueError('时间段错误')
+        u=urlsplit(vals['source_url'])
+        if u.scheme!='https' or not u.hostname or u.username or u.password:raise ValueError('需要公开HTTPS来源')
+        q=data.get('quantity');share=data.get('share')
+        if type(q) is not int or q<0 or type(share) not in (int,float) or not 0<=share<=100:raise ValueError('数量必须为非负整数，份额为0–100的数字')
+        sid=uid(); cols=('id','company',*SCOPE_FIELDS,'quantity','share','source_url','published','boundary')
+        vals.update(id=sid,quantity=q,share=share)
+        with self.db(True) as c:
+            self.check_epoch(c,epoch);c.execute('INSERT INTO installations('+','.join(cols)+') VALUES('+','.join('?' for _ in cols)+')',[vals[k] for k in cols])
+        self.daily_backup();return vals
+    def compare_installations(self,ids):
+        if not isinstance(ids,list) or len(set(ids))<2 or len(ids)!=len(set(ids)):raise ValueError('选择至少两条不同记录')
+        rows=[r for r in self.installations() if r['id'] in ids]
+        if len(rows)!=len(ids):raise Missing('装机量记录不存在')
+        bad=[k for k in SCOPE_FIELDS if len({r[k] for r in rows})>1]
+        if bad:raise ValueError('禁止直接比较：统计口径不同（'+', '.join(bad)+'）')
+        if len({r['company'] for r in rows})!=len(rows):raise ValueError('同一企业重复记录，请先核实数据版本')
+        return {'rows':sorted(rows,key=lambda r:r['quantity'],reverse=True),'scope':{k:rows[0][k] for k in SCOPE_FIELDS}}
     def activity(self,tid):
         with self.db() as c:
             self._task(c,tid)
@@ -194,7 +263,7 @@ class Store:
     def links(self,tid):
         with self.db() as c:
             self._task(c,tid)
-            return [dict(x) for x in c.execute('SELECT s.*,l.disposition,l.note,l.reviewer,l.revision,l.updated FROM task_sources l JOIN sources s ON s.id=l.source_id WHERE task_id=? ORDER BY s.published DESC,s.id',(tid,))]
+            return [dict(x) for x in c.execute("SELECT s.*,l.disposition,l.note,l.reviewer,l.revision,l.updated,COALESCE(r.relationship,'待核实') relationship,COALESCE(r.reason,'') relationship_reason,COALESCE(r.url,'') relationship_url,COALESCE((SELECT h.quote FROM stage_history h WHERE h.source_id=s.id ORDER BY h.id DESC LIMIT 1),s.evidence) verified_quote FROM task_sources l JOIN sources s ON s.id=l.source_id LEFT JOIN source_relationships r ON r.source_id=s.id WHERE task_id=? ORDER BY s.published DESC,s.id",(tid,))]
     def attach(self,tid,sid,epoch):
         with self.db(True) as c:
             self.check_epoch(c,epoch)
@@ -243,11 +312,12 @@ class Store:
         with closing(self.connect(p,readonly=True)) as c:
             if c.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity check failed')
             version=c.execute('PRAGMA user_version').fetchone()[0]
-            if version not in (1,2,SCHEMA):raise ValueError('Incompatible schema')
+            if version not in (1,2,3,SCHEMA):raise ValueError('Incompatible schema')
             tables={x[0] for x in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not {'tasks','task_versions','sources','task_sources','activity','meta'}<=tables:raise ValueError('Required tables missing')
             if version>=2 and not {'agent_runs','agent_steps'}<=tables:raise ValueError('Agent tables missing')
             if version>=3 and not {'monitors','candidates','collection_runs','feedback','grounded_answers'}<=tables:raise ValueError('Research automation tables missing')
+            if version>=4 and not {'stage_history','source_relationships','installations'}<=tables:raise ValueError('V7 tables missing')
             if c.execute('PRAGMA foreign_key_check').fetchone():raise ValueError('Foreign-key check failed')
             return version
     def backup(self,reason='manual'):

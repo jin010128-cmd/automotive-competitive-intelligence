@@ -109,7 +109,7 @@ class SafetyTests(unittest.TestCase):
                 c.executescript(DDL.split('CREATE TABLE IF NOT EXISTS monitors')[0]);c.execute('PRAGMA user_version=2')
                 c.execute("INSERT INTO meta VALUES('workspace_epoch',?)",(uid(),))
                 c.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?,?,?,?)',('legacy','V5','question','','draft','existing notes',0,1,uid(),now(),now()))
-            s=Store(p);self.assertEqual(s.info()['schema'],3);self.assertEqual(s.task('legacy')['notes'],'existing notes')
+            s=Store(p);self.assertEqual(s.info()['schema'],4);self.assertEqual(s.task('legacy')['notes'],'existing notes')
             self.assertTrue(any(x['schema']==2 and x['reason']=='before-migration' for x in s.backups_list()))
             b=next(x for x in s.backups_list() if x['schema']==2)
             s.restore_backup(b['id'],'RESTORE',s.info()['epoch']);self.assertEqual(s.task('legacy')['notes'],'existing notes')

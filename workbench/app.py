@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from .store import Store, Conflict, Missing
+from .agent import Agent, configured
 
 HERE=Path(__file__).resolve().parent
 def default_home():
@@ -13,6 +14,7 @@ def default_home():
 
 def create_app(store=None,test=False):
     s=store if store is not None else Store(default_home())
+    agent=Agent(s)
     app=FastAPI(title='Local competitive intelligence workspace', docs_url=None, redoc_url=None, openapi_url=None)
     @app.middleware('http')
     async def local_only(request:Request,call_next):
@@ -48,7 +50,7 @@ def create_app(store=None,test=False):
     def index():return FileResponse(HERE/'static'/'index.html')
     app.mount('/static',StaticFiles(directory=HERE/'static'),name='static')
     @app.get('/api/info')
-    def info():return s.info()
+    def info():return {**s.info(),'model_planner_configured':configured()}
     @app.get('/api/tasks')
     def tasks(deleted:bool=False):return s.list_tasks(deleted)
     @app.post('/api/tasks')
@@ -82,6 +84,21 @@ def create_app(store=None,test=False):
     def export_csv(tid:str):return Response(s.export_csv(tid),media_type='text/csv; charset=utf-8',headers={'Content-Disposition':'attachment; filename="evidence.csv"'})
     @app.get('/api/tasks/{tid}/export.md')
     def export_md(tid:str):return Response(s.export_markdown(tid),media_type='text/markdown; charset=utf-8',headers={'Content-Disposition':'attachment; filename="research.md"'})
+    @app.get('/api/tasks/{tid}/agent-runs')
+    def agent_runs(tid:str):return agent.list(tid)
+    @app.post('/api/tasks/{tid}/agent-runs')
+    def start_agent(tid:str,data:dict,request:Request):return agent.start(tid,data,epoch(request))
+    @app.get('/api/agent-runs/{rid}')
+    def agent_detail(rid:str):return agent.detail(rid)
+    @app.post('/api/agent-runs/{rid}/resume')
+    def agent_resume(rid:str,data:dict,request:Request):return agent.execute(rid,epoch(request),data.get('consent') is True)
+    @app.post('/api/agent-runs/{rid}/save')
+    def agent_save(rid:str,data:dict,request:Request):return agent.save_to_task(rid,data.get('revision'),epoch(request),data.get('confirm'))
+    @app.get('/api/agent-runs/{rid}/export.md')
+    def agent_export(rid:str):
+        r=agent.detail(rid)
+        if r['status']!='completed':raise Conflict('Draft not completed')
+        return Response(r['report'],media_type='text/markdown; charset=utf-8',headers={'Content-Disposition':'attachment; filename="agent-draft.md"'})
     @app.get('/api/backups')
     def backups():return s.backups_list()
     @app.post('/api/backups')

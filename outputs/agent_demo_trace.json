@@ -1,0 +1,125 @@
+{
+  "description": "Actual local planner/executor demonstration on a disposable seeded public-data workspace; not a live LLM run or efficiency test.",
+  "runs": [
+    {
+      "case": 1,
+      "question": "对比德赛西威和博世的产品进展",
+      "mode": "local",
+      "status": "completed",
+      "plan": [
+        {
+          "tool": "search",
+          "args": {
+            "keywords": [
+              "desay sv",
+              "德赛西威",
+              "德赛",
+              "bosch",
+              "博世"
+            ],
+            "start": "",
+            "end": ""
+          }
+        },
+        {
+          "tool": "count",
+          "args": {}
+        },
+        {
+          "tool": "timeline",
+          "args": {}
+        },
+        {
+          "tool": "report",
+          "args": {}
+        }
+      ],
+      "matched": 9,
+      "included": 9,
+      "source_ids": [
+        "v2/E08",
+        "v3/P13",
+        "v3/P12",
+        "v3/P05",
+        "v2/E06",
+        "v3/P04",
+        "v3/P07",
+        "v3/P15",
+        "v2/E02"
+      ],
+      "tool_steps": [
+        "search",
+        "count",
+        "timeline",
+        "report"
+      ],
+      "saved_to_task": false
+    },
+    {
+      "case": 2,
+      "question": "统计已关联证据",
+      "mode": "local",
+      "status": "completed",
+      "plan": [
+        {
+          "tool": "linked",
+          "args": {
+            "keywords": [],
+            "start": "",
+            "end": ""
+          }
+        },
+        {
+          "tool": "count",
+          "args": {}
+        },
+        {
+          "tool": "report",
+          "args": {}
+        }
+      ],
+      "matched": 2,
+      "included": 2,
+      "source_ids": [
+        "v3/P03",
+        "v3/P09"
+      ],
+      "tool_steps": [
+        "linked",
+        "count",
+        "report"
+      ],
+      "saved_to_task": false
+    },
+    {
+      "case": 3,
+      "question": "查询不存在的公开产品证据",
+      "mode": "local",
+      "status": "completed",
+      "plan": [
+        {
+          "tool": "search",
+          "args": {
+            "keywords": [
+              "missing-example-product"
+            ],
+            "start": "",
+            "end": ""
+          }
+        },
+        {
+          "tool": "report",
+          "args": {}
+        }
+      ],
+      "matched": 0,
+      "included": 0,
+      "source_ids": [],
+      "tool_steps": [
+        "search",
+        "report"
+      ],
+      "saved_to_task": false
+    }
+  ]
+}

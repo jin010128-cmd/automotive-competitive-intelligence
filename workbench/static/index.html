@@ -8,6 +8,15 @@
 <section id="editor" hidden class="panel"><div class="side-head"><h2>研究任务</h2><span id="saveState" role="status">已保存</span></div><label>标题<input id="title" maxlength="180" required></label><div class="two"><label>研究范围<input id="scope" maxlength="250" placeholder="产品、时间范围、市场"></label><label>状态<select id="status"><option value="draft">草稿</option><option value="in_progress">研究中</option><option value="review">待复核</option><option value="done">已完成</option></select></label></div><label>核心研究问题<textarea id="question" maxlength="4000" rows="2"></textarea></label><label>研究笔记 / 待核实问题<textarea id="notes" maxlength="60000" rows="8" placeholder="记录事实、假设、判断和下一步行动"></textarea></label>
 <div class="actions"><button id="save" class="primary">立即保存</button><button id="history">历史版本</button><button id="recycle">移入回收站</button><a id="csv" class="button">导出证据 CSV</a><a id="md" class="button">导出简报 Markdown</a></div><p class="small" id="taskMeta"></p></section>
 <section id="evidencePanel" hidden class="panel"><div class="side-head"><h2>关联证据</h2><button id="showLibrary" class="primary">选择证据</button></div><div id="links"></div><p class="small">审核状态仅代表个人研究处置，不证明订单、量产或商业价值；不会自动向商业模型写入数据。</p></section>
+<section id="agentPanel" hidden class="panel"><div class="side-head"><div><h2>研究 Agent</h2><p class="small">选择只读工具执行研究；草稿会保存到本地执行记录，写入任务笔记需要确认。</p></div></div>
+<label>研究请求<textarea id="agentQuestion" maxlength="1600" rows="3" placeholder="例如：对比德赛西威和博世的产品进展"></textarea></label>
+<label>关键词（可选，逗号分隔；明确提供时优先使用）<input id="agentKeywords" placeholder="例如：Desay SV, Bosch"></label>
+<div class="two"><label>起始公告日期（可选）<input id="agentStart" type="date"></label><label>截止公告日期（可选）<input id="agentEnd" type="date"></label></div>
+<label>规划器<select id="agentMode"><option value="local">本地规则规划（无模型调用）</option><option value="model" id="modelOption">授权模型规划（需配置）</option></select></label>
+<p id="modelStatus" class="small"></p><label id="consentLabel" hidden class="inline-check"><input type="checkbox" id="agentConsent"> 我确认此次请求及关键词均为公开、非敏感信息，并授权发送给配置的模型端点（可能产生费用）。不发送任务笔记、数据库或工具结果。</label>
+<div class="actions"><button class="primary" id="runAgent">执行研究</button><span id="agentState" role="status"></span></div>
+<div class="agent-section"><h3>执行历史</h3><div id="agentHistory"></div></div><div id="agentResult" class="agent-section" aria-live="polite"></div>
+</section>
 </div></section>
 <section id="library" hidden class="panel"><div class="side-head"><div><h2>公开证据库</h2><p id="librarySummary" class="small"></p></div><button id="newSource" class="primary">＋ 添加来源</button></div><p id="libraryTask" class="small"></p><label>搜索企业、产品、范围或证据<input id="sourceSearch" placeholder="例如：舱驾、ECARX、Hyundai Mobis"></label><div id="sourceList" class="source-grid"></div></section>
 <section id="backups" hidden class="panel"><div class="side-head"><h2>备份和恢复</h2><button id="backup" class="primary">立即备份</button></div><p>数据库路径：<code id="dbPath"></code></p><p class="warn">本机文件不是异地备份。请定期将已完成的备份数据库与对应 JSON 校验文件复制到你有权限的独立存储。恢复将替换整个当前工作区，系统会先保存恢复前快照。</p><p id="backupWarning" role="status"></p><div id="backupList"></div></section>

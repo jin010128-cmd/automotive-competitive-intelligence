@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const statusText={draft:"草稿",in_progress:"研究中",review:"待复核",done:"已完成"};
 const dispositionText={pending:"待核查",monitor:"纳入监控",request_evidence:"补充证据",reject:"不采用"};
-let epoch="",current=null,dirty=false,seq=0,timer=null,saving=null,deleted=false,library=[],linked=new Set();
+let epoch="",current=null,dirty=false,seq=0,timer=null,saving=null,deleted=false,library=[],linked=new Set(),agentBusy=false,modelAvailable=false;
 const fields=["title","question","scope","status","notes"];
 function message(value){$("notice").textContent=value||""}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
@@ -14,7 +14,7 @@ async function api(path,method="GET",data){
   catch(e){throw Error("无法连接本地服务；未确认保存，请保留页面并重试。")}
   const val=await r.json();if(!r.ok){const err=Error(typeof val.detail==="string"?val.detail:"操作失败");err.status=r.status;throw err}return val
 }
-async function loadInfo(){const i=await api("/info");epoch=i.epoch;$("connection").textContent="本地数据库已连接 · "+i.source_count+" 条证据";$("dbPath").textContent=i.path;$("backupWarning").textContent=i.backup_warning||""}
+async function loadInfo(){const i=await api("/info");epoch=i.epoch;$("connection").textContent="本地数据库已连接 · "+i.source_count+" 条证据";$("dbPath").textContent=i.path;$("backupWarning").textContent=i.backup_warning||"";modelAvailable=!!i.model_planner_configured;$("modelOption").disabled=!modelAvailable;$("modelStatus").textContent=modelAvailable?"模型规划器已配置；仅在逐次授权后调用。":"未配置模型端点：可以正常使用本地规划；不调用外部API。";if(!modelAvailable)$("agentMode").value="local";agentModeChange()}
 function values(){return Object.fromEntries(fields.map(k=>[k,$(k).value]))}
 function showSave(t){$("saveState").textContent=t}
 function markDirty(){if(!current||current.deleted)return;dirty=true;seq++;showSave("有未保存修改");clearTimeout(timer);timer=setTimeout(()=>saveTask().catch(e=>message(e.message)),1100)}
@@ -41,7 +41,7 @@ async function saveTask(){
 }
 async function flush(){if(!dirty&&!saving)return true;const ok=await saveTask();if(!ok||dirty){message("有未保存的修改。请先保存，或手动复制笔记并刷新处理冲突。");return false}return true}
 function renderTask(t){
-  current=t;dirty=false;seq++;$("blank").hidden=!!t;$("editor").hidden=!t;$("evidencePanel").hidden=!t;
+  const changed=current?.id!==t?.id;current=t;dirty=false;seq++;$("agentPanel").hidden=!t||!!t.deleted;if(changed){$("agentResult").replaceChildren();$("agentHistory").replaceChildren();$("agentQuestion").value=t?.question||"";$("agentKeywords").value="";$("agentStart").value="";$("agentEnd").value="";$("agentConsent").checked=false;}if(t&&!t.deleted)loadAgentHistory().catch(e=>message(e.message));$("blank").hidden=!!t;$("editor").hidden=!t;$("evidencePanel").hidden=!t;
   if(!t)return;
   for(const k of fields){$(k).value=t[k];$(k).disabled=!!t.deleted}
   $("save").disabled=!!t.deleted;$("history").disabled=!!t.deleted;$("showLibrary").disabled=!!t.deleted;
@@ -62,6 +62,66 @@ async function loadLinks(){if(!current)return;const id=current.id,rows=await api
 function renderLibrary(){const q=$("sourceSearch").value.toLowerCase();$("librarySummary").textContent=library.length+" 条独立记录，来源可能重复；V3候选及自建资料均待核查。";$("libraryTask").textContent=current&&!current.deleted?"添加到任务："+current.title:"请在任务页面选定一个进行中的任务后关联证据。";$("sourceList").replaceChildren();for(const r of library.filter(r=>JSON.stringify(r).toLowerCase().includes(q))){const b=sourceCard(r);const btn=button(linked.has(r.id)?"已关联":"添加到当前任务",async()=>{if(!current||current.deleted)return;await api("/tasks/"+current.id+"/sources","POST",{source_id:r.id});await loadLinks();renderLibrary()});btn.disabled=!current||!!current.deleted||linked.has(r.id);b.append(btn);$("sourceList").append(b)}}
 async function loadBackups(){const data=await api("/backups");$("backupList").replaceChildren();for(const x of data){const b=el("div",undefined,"row-card");b.append(el("h3",x.reason+" · "+x.created),el("p",x.id+" · "+Math.ceil(x.bytes/1024)+" KiB","small"),button("恢复此快照",async()=>{if(!await flush())return;if(prompt("将替换整个当前工作区；先创建恢复前快照。输入 RESTORE 确认：")!=="RESTORE")return;const r=await api("/backups/"+x.id+"/restore","POST",{confirm:"RESTORE"});epoch=r.epoch;renderTask(null);linked.clear();await loadInfo();await loadTasks();await loadBackups();message("恢复完成；恢复前快照："+r.safety_backup)}));$("backupList").append(b)}}
 async function history(){if(!await flush()||!current)return;const versions=await api("/tasks/"+current.id+"/history");$("versionList").replaceChildren();for(const v of versions){const b=el("div",undefined,"row-card");b.append(el("h3","v"+v.version+" · "+v.operation),el("p",v.created,"small"),el("p",v.snapshot.title),el("p",v.snapshot.notes.slice(0,180)||"（无笔记）","small"),button("恢复内容为新版本",async()=>{if(!confirm("此操作将创建新版本，保留当前内容历史。"))return;renderTask(await api("/tasks/"+current.id+"/history/"+v.version+"/restore","POST",{revision:current.revision}));$("historyDialog").close();await loadTasks();await loadLinks()}));$("versionList").append(b)}$("historyDialog").showModal()}
+const agentStatuses={planned:"计划待执行",running:"运行中／可能曾中断",completed:"已完成",failed:"失败，可重试"};
+const toolNames={search:"检索本地证据",linked:"读取已关联证据",all:"读取本地全库",count:"统计证据口径",timeline:"整理同产品时间线",report:"生成带来源研究草稿"};
+function agentModeChange(){const remote=$("agentMode").value==="model";$("consentLabel").hidden=!remote; $("agentConsent").checked=false;}
+async function loadAgentHistory(){
+  if(!current||current.deleted)return;
+  const id=current.id,rows=await api("/tasks/"+id+"/agent-runs");
+  if(current?.id!==id)return;
+  $("agentHistory").replaceChildren();
+  if(!rows.length)$("agentHistory").append(el("p","还未执行研究任务。","small"));
+  for(const r of rows){
+    const box=el("div",undefined,"agent-history"),name=el("span",r.question+" · "+(agentStatuses[r.status]||r.status)+(r.saved_version?" · 已保存v"+r.saved_version:""));
+    box.append(name,button("查看",async()=>{const run=await api("/agent-runs/"+r.id);if(current?.id===id)renderAgentRun(run)}));$("agentHistory").append(box)
+  }
+}
+function renderAgentRun(r){
+  const host=$("agentResult");host.replaceChildren();host.append(el("h3",agentStatuses[r.status]||r.status),el("p","规划： "+(r.model||r.mode)+" · "+r.created,"small"));
+  if(r.error)host.append(el("p","执行失败："+r.error+"。已完成的工具步骤仍保存在数据库中。","warn"));
+  for(const [i,p] of r.plan.entries()){
+    const observation=r.steps.find(x=>x.step===i+1),line=el("div",undefined,"agent-step");
+    line.append(el("strong",(i+1)+". "+(toolNames[p.tool]||p.tool)+" · "+(observation?"已完成":"待执行")));
+    if(observation){
+      const result=observation.result;
+      if(["search","all","linked"].includes(p.tool))line.append(el("p","匹配 "+result.matched+" 条，纳入 "+result.included+" 条；关键词："+(result.filters.keywords.join(", ")||"无"),"small"));
+      if(p.tool==="count")line.append(el("p",result.records_in_snapshot+" 条记录，"+result.unique_urls+" 个来源地址","small"));
+      if(p.tool==="timeline")line.append(el("p",result.groups.length+" 个公司/产品/范围组合","small"));
+    }
+    host.append(line)
+  }
+  if(r.status==="completed"){
+    const pre=el("pre",r.report,"agent-report");host.append(pre);
+    const actions=el("div",undefined,"actions"),download=el("a","导出草稿 Markdown","button");download.href="/api/agent-runs/"+r.id+"/export.md";
+    const save=button(r.saved_version?"已保存到任务 v"+r.saved_version:"人工确认，保存草稿到任务笔记",async()=>{
+      if(!current||current.id!==r.task_id||!await flush()||!confirm("保存完整研究草稿到笔记？这不代表审核通过，原笔记保留且可恢复。"))return;
+      renderTask(await api("/agent-runs/"+r.id+"/save","POST",{revision:current.revision,confirm:true}));await loadTasks();renderAgentRun(await api("/agent-runs/"+r.id));message("草稿已作为新版本写入任务笔记。")
+    },"primary");save.disabled=!!r.saved_version;actions.append(save,download);host.append(actions)
+  }else{
+    host.append(button("继续执行（复用已完成步骤）",async()=>{
+      if(agentBusy||!current||current.id!==r.task_id)return;
+      let consent=false;
+      if(r.mode==="model"&&!r.plan.length){consent=confirm("重新规划需要发送此前保存的公开请求及关键词至已配置的模型端点并可能收费。确认没有敏感信息且同意？");if(!consent)return}
+      await runOperation(r.task_id,()=>api("/agent-runs/"+r.id+"/resume","POST",{consent}))
+    }))
+  }
+}
+async function runOperation(taskId,fn){
+  if(agentBusy)return;agentBusy=true;$("runAgent").disabled=true;$("agentState").textContent="执行中…";
+  try{
+    const r=await fn();if(current?.id===taskId){renderAgentRun(r);await loadAgentHistory();$("agentState").textContent=agentStatuses[r.status]||r.status}
+  }catch(e){message(e.message);$("agentState").textContent="请求未确认完成；请检查执行历史";await loadAgentHistory().catch(()=>{})}
+  finally{agentBusy=false;$("runAgent").disabled=false;$("agentConsent").checked=false}
+}
+bind("runAgent",async()=>{
+  if(!current||current.deleted||agentBusy||!await flush())return;
+  const question=$("agentQuestion").value.trim();if(!question){message("请填写研究问题。");return}
+  const mode=$("agentMode").value,consent=$("agentConsent").checked;
+  if(mode==="model"&&(!modelAvailable||!consent)){message("外部模型规划需要设置端点并逐次确认公开数据授权。");return}
+  const payload={question,keywords:$("agentKeywords").value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean),start:$("agentStart").value,end:$("agentEnd").value,mode,consent};
+  const id=current.id;await runOperation(id,()=>api("/tasks/"+id+"/agent-runs","POST",payload))
+});
+$("agentMode").addEventListener("change",agentModeChange);
 fields.forEach(k=>$(k).addEventListener(k==="status"?"change":"input",markDirty));
 window.addEventListener("beforeunload",e=>{if(dirty||saving){e.preventDefault();e.returnValue=""}});
 function bind(id,fn){$(id).addEventListener("click",async()=>{try{await fn()}catch(e){message(e.message)}})}

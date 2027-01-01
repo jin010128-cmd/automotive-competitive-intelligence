@@ -1,0 +1,64 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_adjacent_approval_only_monitor (test_evidence_triage.EvidenceTriageTests.test_adjacent_approval_only_monitor) ... ok
+test_batch_unknown_duplicate (test_evidence_triage.EvidenceTriageTests.test_batch_unknown_duplicate) ... ok
+test_direct_approval_only_verify (test_evidence_triage.EvidenceTriageTests.test_direct_approval_only_verify) ... ok
+test_duplicate_claim (test_evidence_triage.EvidenceTriageTests.test_duplicate_claim) ... ok
+test_duplicate_id_and_future (test_evidence_triage.EvidenceTriageTests.test_duplicate_id_and_future) ... ok
+test_metrics_reconcile (test_evidence_triage.EvidenceTriageTests.test_metrics_reconcile) ... ok
+test_no_scope_or_sop_upgrade (test_evidence_triage.EvidenceTriageTests.test_no_scope_or_sop_upgrade) ... ok
+test_regression_original (test_evidence_triage.EvidenceTriageTests.test_regression_original) ... ok
+test_rendered_rows_no_approval (test_evidence_triage.EvidenceTriageTests.test_rendered_rows_no_approval) ... ok
+test_review_request_stays_blocked (test_evidence_triage.EvidenceTriageTests.test_review_request_stays_blocked) ... ok
+test_safety_cases (test_evidence_triage.EvidenceTriageTests.test_safety_cases) ... ok
+test_same_document_different_claim (test_evidence_triage.EvidenceTriageTests.test_same_document_different_claim) ... ok
+test_source_claim_count_and_language (test_evidence_triage.EvidenceTriageTests.test_source_claim_count_and_language) ... ok
+test_stale_or_missing_reviewer (test_evidence_triage.EvidenceTriageTests.test_stale_or_missing_reviewer) ... ok
+test_unknown_is_not_approval (test_evidence_triage.EvidenceTriageTests.test_unknown_is_not_approval) ... ok
+test_external (test_extensions.ExtensionTests.test_external) ... ok
+test_fixture_queue (test_extensions.ExtensionTests.test_fixture_queue) ... ok
+test_no_model (test_extensions.ExtensionTests.test_no_model) ... ok
+test_week (test_extensions.ExtensionTests.test_week) ... ok
+test_bad_url (test_intelligence.RegistryTests.test_bad_url) ... ok
+test_desay_transition (test_intelligence.RegistryTests.test_desay_transition) ... ok
+test_duplicate (test_intelligence.RegistryTests.test_duplicate) ... ok
+test_future (test_intelligence.RegistryTests.test_future) ... ok
+test_latest_per_scope (test_intelligence.RegistryTests.test_latest_per_scope) ... ok
+test_no_role_mix (test_intelligence.RegistryTests.test_no_role_mix) ... ok
+test_overclaim (test_intelligence.RegistryTests.test_overclaim) ... ok
+test_regression (test_intelligence.RegistryTests.test_regression) ... ok
+test_unique_registry (test_intelligence.RegistryTests.test_unique_registry) ... ok
+test_url (test_intelligence.RegistryTests.test_url) ... ok
+test_consent (test_llm_draft.DraftTests.test_consent) ... ok
+test_fabricated (test_llm_draft.DraftTests.test_fabricated) ... ok
+test_valid_draft_not_verified (test_llm_draft.DraftTests.test_valid_draft_not_verified) ... ok
+test_wrong_stage (test_llm_draft.DraftTests.test_wrong_stage) ... ok
+test_agent_http_workflow (test_research_agent.AgentApiTest.test_agent_http_workflow) ... ok
+test_backup_contains_runs (test_research_agent.AgentTests.test_backup_contains_runs) ... ok
+test_comparison_real_tool_outputs (test_research_agent.AgentTests.test_comparison_real_tool_outputs) ... ok
+test_date_filter_no_match (test_research_agent.AgentTests.test_date_filter_no_match) ... ok
+test_failure_resume_uses_saved_snapshot (test_research_agent.AgentTests.test_failure_resume_uses_saved_snapshot) ... ok
+test_intent_changes_plan (test_research_agent.AgentTests.test_intent_changes_plan) ... ok
+test_invalid_plan_rejected (test_research_agent.AgentTests.test_invalid_plan_rejected) ... ok
+test_linked_reads_only_task_evidence (test_research_agent.AgentTests.test_linked_reads_only_task_evidence) ... ok
+test_model_opt_in_and_mocked_planning (test_research_agent.AgentTests.test_model_opt_in_and_mocked_planning) ... ok
+test_persistence_and_confirmed_save (test_research_agent.AgentTests.test_persistence_and_confirmed_save) ... ok
+test_upgrade_v4_and_restore_legacy_backup (test_research_agent.MigrationTest.test_upgrade_v4_and_restore_legacy_backup) ... ok
+test_cross_origin_and_lease (test_workbench.ApiTests.test_cross_origin_and_lease) ... ok
+test_http_persistence_and_exports (test_workbench.ApiTests.test_http_persistence_and_exports) ... ok
+test_restore_http_keeps_pre_restore (test_workbench.ApiTests.test_restore_http_keeps_pre_restore) ... ok
+test_backup_restore_and_safety (test_workbench.StoreTests.test_backup_restore_and_safety) ... ok
+test_corrupted_backup_blocked (test_workbench.StoreTests.test_corrupted_backup_blocked) ... ok
+test_daily_backup (test_workbench.StoreTests.test_daily_backup) ... ok
+test_export_and_local_source (test_workbench.StoreTests.test_export_and_local_source) ... ok
+test_launcher_lock (test_workbench.StoreTests.test_launcher_lock) ... ok
+test_recycle_restore (test_workbench.StoreTests.test_recycle_restore) ... ok
+test_review_no_automatic_approval (test_workbench.StoreTests.test_review_no_automatic_approval) ... ok
+test_seed_and_reopen (test_workbench.StoreTests.test_seed_and_reopen) ... ok
+test_stale_revision_blocked (test_workbench.StoreTests.test_stale_revision_blocked) ... ok
+test_version_and_noop (test_workbench.StoreTests.test_version_and_noop) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 0.716s
+
+OK

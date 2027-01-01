@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
-SCHEMA=1
+SCHEMA=2
 STATUSES={'draft','in_progress','review','done'}
 DISPOSITIONS={'pending','monitor','request_evidence','reject'}
 class Conflict(Exception): pass
@@ -40,6 +40,13 @@ CREATE TABLE IF NOT EXISTS task_sources(task_id TEXT NOT NULL REFERENCES tasks(i
  note TEXT NOT NULL,reviewer TEXT NOT NULL,revision TEXT NOT NULL,updated TEXT NOT NULL,
  PRIMARY KEY(task_id,source_id));
 CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY AUTOINCREMENT,task_id TEXT,operation TEXT NOT NULL,detail TEXT NOT NULL,created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY,task_id TEXT NOT NULL REFERENCES tasks(id),
+ question TEXT NOT NULL,keywords TEXT NOT NULL,mode TEXT NOT NULL,model TEXT NOT NULL,
+ status TEXT NOT NULL,plan TEXT NOT NULL,report TEXT NOT NULL,error TEXT NOT NULL,
+ created TEXT NOT NULL,updated TEXT NOT NULL,saved_version INTEGER);
+CREATE TABLE IF NOT EXISTS agent_steps(run_id TEXT NOT NULL REFERENCES agent_runs(id),step INTEGER NOT NULL,
+ tool TEXT NOT NULL,args TEXT NOT NULL,result TEXT NOT NULL,created TEXT NOT NULL,
+ PRIMARY KEY(run_id,step));
 """
 class Store:
     def __init__(self,home:Path,seed=True):
@@ -50,14 +57,16 @@ class Store:
         self.lock=threading.RLock();self.backup_warning=None
         with self.lock,closing(self.connect()) as c:
             version=c.execute('PRAGMA user_version').fetchone()[0]
-            if version not in (0,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
-            c.executescript(DDL)
-            c.execute(f'PRAGMA user_version={SCHEMA}')
+            if version not in (0,1,SCHEMA):raise ValueError('Unsupported database schema; preserve database and use compatible application')
+            if version==1:self.backup('before-migration')
+            self._migrate(c)
             c.execute("INSERT OR IGNORE INTO meta VALUES('workspace_epoch',?)",(uid(),))
             if seed:self._seed(c)
             c.commit()
         if os.name=='posix':os.chmod(self.path,0o600)
         self.daily_backup()
+    def _migrate(self,c):
+        c.executescript("BEGIN IMMEDIATE;\n"+DDL+f"\nPRAGMA user_version={SCHEMA};\nCOMMIT;")
     def connect(self,path=None,readonly=False):
         if readonly:
             c=sqlite3.connect(Path(path).as_uri()+'?mode=ro',uri=True,timeout=10)
@@ -207,20 +216,23 @@ class Store:
     def _valid_db(self,p):
         with closing(self.connect(p,readonly=True)) as c:
             if c.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValueError('Database integrity check failed')
-            if c.execute('PRAGMA user_version').fetchone()[0]!=SCHEMA:raise ValueError('Incompatible schema')
+            version=c.execute('PRAGMA user_version').fetchone()[0]
+            if version not in (1,SCHEMA):raise ValueError('Incompatible schema')
             tables={x[0] for x in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not {'tasks','task_versions','sources','task_sources','activity','meta'}<=tables:raise ValueError('Required tables missing')
+            if version==SCHEMA and not {'agent_runs','agent_steps'}<=tables:raise ValueError('Agent tables missing')
             if c.execute('PRAGMA foreign_key_check').fetchone():raise ValueError('Foreign-key check failed')
+            return version
     def backup(self,reason='manual'):
-        if reason not in {'manual','daily','before-restore'}:raise ValueError('Invalid backup reason')
+        if reason not in {'manual','daily','before-restore','before-migration'}:raise ValueError('Invalid backup reason')
         with self.lock:
             key=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+reason+'-'+uid()[:8]
             final=self.backups/(key+'.sqlite3');tmp=self.backups/(key+'.partial');meta=self.backups/(key+'.json')
             try:
                 with closing(self.connect()) as live,closing(self.connect(tmp)) as target:live.backup(target)
-                self._valid_db(tmp)
+                version=self._valid_db(tmp)
                 if os.name=='posix':os.chmod(tmp,0o600)
-                info={'id':key,'created':now(),'reason':reason,'schema':SCHEMA,'sha256':digest(tmp),'bytes':tmp.stat().st_size}
+                info={'id':key,'created':now(),'reason':reason,'schema':version,'sha256':digest(tmp),'bytes':tmp.stat().st_size}
                 os.replace(tmp,final)
                 mp=meta.with_suffix('.json.partial');mp.write_text(json.dumps(info,indent=2),encoding='utf-8');os.replace(mp,meta)
                 return info
@@ -245,18 +257,21 @@ class Store:
                     return None
     def restore_backup(self,key,confirm,epoch):
         if confirm!='RESTORE':raise ValueError('Explicit RESTORE confirmation required')
-        if not re.fullmatch(r'[0-9]{8}T[0-9]{6}-(?:manual|daily|before-restore)-[a-f0-9]{8}',key):raise ValueError('Invalid backup ID')
+        if not re.fullmatch(r'[0-9]{8}T[0-9]{6}-(?:manual|daily|before-restore|before-migration)-[a-f0-9]{8}',key):raise ValueError('Invalid backup ID')
         with self.lock:
             with self.db() as c:self.check_epoch(c,epoch)
             p=self.backups/(key+'.sqlite3');m=self.backups/(key+'.json')
             if not p.is_file() or not m.is_file():raise Missing('Backup missing')
             info=json.loads(m.read_text(encoding='utf-8'))
             if info.get('id')!=key or info.get('sha256')!=digest(p):raise ValueError('Backup checksum mismatch')
-            self._valid_db(p)
+            version=self._valid_db(p)
+            if info.get('schema')!=version:raise ValueError('Backup schema metadata mismatch')
             safety=self.backup('before-restore')
             # Single process: all store reads/writes are serialized by the RLock.
             with closing(self.connect(p,readonly=True)) as source,closing(self.connect()) as target:source.backup(target)
             self._valid_db(self.path)
+            if version==1:
+                with closing(self.connect()) as c:self._migrate(c)
             with self.db(True) as c:
                 c.execute("UPDATE meta SET value=? WHERE key='workspace_epoch'",(uid(),))
                 self._log(c,None,'restore_backup',key)

@@ -111,6 +111,27 @@ def discover(body,index,keywords):
         else:out[url]={'url':url,'title':title,'published':date_only(date),'excerpt':excerpt}
         if len(out)>=50:break
     return list(out.values())
+class ArticlePreview(HTMLParser):
+    """Keep only a short paragraph and explicit publication metadata, never full pages."""
+    def __init__(self):
+        super().__init__();self.parts=[];self.active=None;self.published=''
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='meta' and (a.get('property','').lower() in ('article:published_time','datepublished') or a.get('itemprop','').lower()=='datepublished' or a.get('name','').lower() in ('datepublished','publication_date','pubdate')):
+            self.published=self.published or date_only(a.get('content',''))
+        if tag=='p':self.active=[]
+    def handle_data(self,v):
+        if self.active is not None:self.active.append(v)
+    def handle_endtag(self,tag):
+        if tag=='p' and self.active is not None:
+            v=' '.join(' '.join(self.active).split())
+            if len(v)>=40:self.parts.append(v)
+            self.active=None
+def preview_extract(body,keywords):
+    parser=ArticlePreview();parser.feed(body)
+    matched=[v for v in parser.parts if any(k.lower() in v.lower() for k in keywords)]
+    # No inferred publication date and no guessed facts.
+    return {'published':parser.published,'excerpt':(matched or parser.parts or [''])[0][:500]}
 class Collector:
     def __init__(self,s,fetcher=fetch):self.s=s;self.fetcher=fetcher;self.lock=threading.Lock()
     def monitors(self):
@@ -180,6 +201,25 @@ class Collector:
         with self.s.db() as c:return [dict(r) for r in c.execute("SELECT * FROM candidates ORDER BY CASE state WHEN 'pending' THEN 0 ELSE 1 END,discovered DESC,id DESC LIMIT 250")]
     def history(self):
         with self.s.db() as c:return [dict(r) for r in c.execute('SELECT r.*,m.name FROM collection_runs r JOIN monitors m ON m.id=r.monitor_id ORDER BY r.created DESC LIMIT 100')]
+    def preview(self,cid,epoch,consent=False):
+        if consent is not True:raise ValueError('Confirm retrieval of original public source')
+        with self.s.db() as c:
+            self.s.check_epoch(c,epoch)
+            r=c.execute('SELECT c.*,m.keywords FROM candidates c JOIN monitors m ON m.id=c.monitor_id WHERE c.id=?',(cid,)).fetchone()
+            if not r:raise Missing('Candidate missing')
+            if r['state']!='pending':raise Conflict('Candidate already reviewed')
+            r=dict(r)
+        try:p=preview_extract(self.fetcher(r['url']),json.loads(r['keywords']))
+        except Exception:return {'status':'error','message':'Original page could not be retrieved; open source manually. Existing information was retained.'}
+        if not p['excerpt'] and not p['published']:return {'status':'empty','message':'No extractable paragraph or publication date; verify manually.'}
+        with self.s.db(True) as c:
+            self.s.check_epoch(c,epoch)
+            cur=c.execute('SELECT revision,state FROM candidates WHERE id=?',(cid,)).fetchone()
+            if not cur or cur['revision']!=r['revision'] or cur['state']!='pending':raise Conflict('Candidate changed')
+            c.execute('UPDATE candidates SET excerpt=?,published=?,revision=? WHERE id=?',(p['excerpt'] or r['excerpt'],r['published'] or p['published'],uid(),cid))
+            out=dict(c.execute('SELECT * FROM candidates WHERE id=?',(cid,)).fetchone())
+            self.s._log(c,None,'candidate_preview',cid)
+        self.s.daily_backup();return {'status':'ok','candidate':out}
     def decide(self,cid,data,epoch):
         choice=data.get('decision');note=text(data.get('note',''),4000,'Review note',True)
         if choice not in ('register','dismiss'):raise ValueError('Unknown decision')

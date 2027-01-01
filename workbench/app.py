@@ -159,6 +159,8 @@ def create_app(store=None,test=False,collector=None):
     def candidates():return collection.candidates()
     @app.get('/api/collection-runs')
     def collection_runs():return collection.history()
+    @app.post('/api/candidates/{cid}/preview')
+    def candidate_preview(cid:str,data:dict,request:Request):return collection.preview(cid,epoch(request),data.get('consent') is True)
     @app.post('/api/candidates/{cid}/review')
     def candidate_review(cid:str,data:dict,request:Request):return collection.decide(cid,data,epoch(request))
     @app.get('/api/feedback')

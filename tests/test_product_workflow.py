@@ -6,7 +6,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from workbench.hub import Hub
 from workbench.store import Store,DDL,uid,now
-from workbench.collection import Collector,canonical,discover,public_ips
+from workbench.collection import Collector,canonical,discover,public_ips,preview_extract
 from workbench.grounding import validate_answer
 from workbench.word import word_bytes
 RSS='<rss><channel><item><title>ASML EUV new research</title><link>https://example.com/article?a=1#fragment</link><pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate><description>Project planned for next year</description></item><item><title>ASML EUV duplicate</title><link>https://example.com/article?a=1</link></item><item><title>ASML EUV external</title><link>https://outside.example/article</link></item></channel></rss>'
@@ -46,6 +46,17 @@ class ProductTests(unittest.TestCase):
         r=self.c.post(p+'/api/candidates/'+cand['id']+'/review',headers=h,json=payload)
         self.assertEqual(r.status_code,200);self.assertEqual(self.c.get(p+'/api/sources').json()[0]['stage'],'待核查')
         self.assertEqual(self.c.post(p+'/api/candidates/'+cand['id']+'/review',headers=h,json=payload).status_code,409)
+    def test_preview_candidate_keeps_review_gate(self):
+        p=self.create_space('custom');h=self.hdr(p)
+        mid=self.c.post(p+'/api/monitors',headers=h,json={'name':'Fixture','url':'https://example.com/index','keywords':['EUV']}).json()['id']
+        self.c.post(p+'/api/collect',headers=h,json={'monitor_id':mid,'consent':True})
+        cand=self.c.get(p+'/api/candidates').json()[0];url=p+'/api/candidates/'+cand['id']+'/preview'
+        self.assertEqual(self.c.post(url,headers=h,json={}).status_code,400)
+        col=self.h.open(p.split('/')[-1])[1]
+        col.fetcher=lambda _: '<html><meta property="article:published_time" content="2026-12-21T12:00:00Z"><p>This is a synthetic EUV test paragraph planned for a later year.</p></html>'
+        r=self.c.post(url,headers=h,json={'consent':True}).json()
+        self.assertEqual(r['status'],'ok');self.assertIn('synthetic EUV',r['candidate']['excerpt']);self.assertEqual(r['candidate']['state'],'pending')
+        self.assertEqual(self.c.get(p+'/api/info').json()['source_count'],0)
     def test_schedule_requires_consent_and_once(self):
         p=self.create_space('custom');h=self.hdr(p);url=p+'/api/monitors'
         payload={'name':'Fixture','url':'https://example.com/index','keywords':['EUV'],'interval_hours':6}
